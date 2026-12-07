@@ -157,13 +157,17 @@
         padding: 2rem;
       }
 
+      /* Lift the kicker about halfway toward the top; the date stays put. */
       .kicker {
         width: 100%;
         text-align: center;
+        transform: translateY(calc(16px + 0.705 * clamp(4.6rem, 23vw, 7.2rem) - 25vh));
       }
 
+      /* Drop the date to the bottom; the gap under "27" matches the side gap. */
       .date-stage {
         justify-content: flex-start;
+        transform: translateY(calc(50vh - 1.52 * clamp(4.6rem, 23vw, 7.2rem) - 52.4px));
       }
 
       .date-track {
