@@ -12,9 +12,7 @@ const PUBLIC_PATHS = ['/i', '/gate', '/api/unlock'];
 /**
  * The only paths reachable while save-the-date mode is on (prefix matches).
  * `/_vercel/insights` and `/_vercel/speed-insights` serve Vercel Analytics;
- * the rest of `/_vercel` (e.g. its image service) stays blocked. `/api/notify`
- * (the RCS tester sign-up) stays closed until a sign-up form ships on the
- * landing page; add it back here then.
+ * the rest of `/_vercel` (e.g. its image service) stays blocked.
  */
 const SAVE_THE_DATE_PATHS = ['/_vercel/insights', '/_vercel/speed-insights'];
 /** Exact matches. `/save-the-date/x` is rewritten to the landing page instead. */

@@ -96,16 +96,3 @@ model LocationPhoto {
   caption            String?
   createdAt          DateTime     @default(now())
 }
-
-/// Save-the-date sign-ups: people who asked for wedding updates. Chad adds
-/// each number as a tester on the wedding RCS agent, then marks it here.
-model NotifySignup {
-  id            String    @id @default(cuid())
-  name          String
-  /// E.164 (e.g. +15135550123).
-  phone         String    @unique
-  /// When this number was invited as an RCS agent tester.
-  testerAddedAt DateTime?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-}

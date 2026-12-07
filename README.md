@@ -33,8 +33,6 @@ Then open [http://localhost:3000/i/dev-bypass](http://localhost:3000/i/dev-bypas
 
 Locally, visit `/i/dev-bypass` first (needs `ALLOW_DEV_BYPASS=true`) to see the full site while the mode is on.
 
-The RCS tester sign-up backend is in place but has no form yet: `/api/notify` saves a name and mobile number in the `NotifySignup` table, and middleware keeps it closed until a form ships (add it back to `SAVE_THE_DATE_PATHS` then). When it opens, add each number as a tester on the wedding RCS agent (RBM allows 20 tester invites a day, 200 in total), then set `testerAddedAt`. Signing up again with the same number changes nothing. Anyone can type any number, so look over the list before inviting testers.
-
 ## Guest list & timelines
 
 **The real guest list is never committed** (this repo is public). Keep it at `prisma/guests.csv`, which is gitignored. Copy [`prisma/guests.example.csv`](./prisma/guests.example.csv) to start. The seed reads `GUESTS_CSV` if set, then `prisma/guests.csv`, then falls back to the example.
