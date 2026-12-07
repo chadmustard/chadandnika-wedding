@@ -119,7 +119,7 @@ The standalone reference file (`docs/design/save-the-date-11-11-27.html`) loads 
 The text layout switches on that media query. The canvas switches its framing when the viewport is taller than it is wide, so a short landscape window under 640px gets the stacked date with the desktop coastline (same as the reference).
 
 - **"Save the Date" Kicker**: Horizontally centered across the viewport. Lifted to about halfway between its natural spot above the centered date and the top of the screen (`translateY`).
-- **Date Numbers**: Left-aligned and stacked vertically across three lines (`11` / `11` / `27`), `line-height: 0.94`, `clamp(4.6rem, 23vw, 7.2rem)`. Dropped to the bottom of the screen (`translateY`) so the gap under `27` matches the visible gap to the left of the numbers (about 42px on a 375px-wide phone).
+- **Date Numbers**: Left-aligned and stacked vertically across three lines (`11` / `11` / `27`), `line-height: 0.94`, `clamp(4.6rem, 23vw, 7.2rem)`. Dropped to the bottom of the visible screen (`translateY`, measured with `svh` so it clears mobile browser toolbars) so the gap under `27` matches the visible gap to the left of the numbers (about 42px on a 375px-wide phone).
 - **Coastline Framing**: Zoomed tightly onto the Baja California Peninsula and Sea of Cortez, connecting seamlessly at the Colorado River Delta and continuing down the mainland coast off the right edge.
 - **Cabo Beacon Placement**: Pinned to `(78% width, 77% height)` in the lower right-hand corner so the pinging location stays clearly visible opposite the left-aligned date.
 
