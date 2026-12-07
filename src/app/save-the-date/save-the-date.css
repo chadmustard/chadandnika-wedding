@@ -32,6 +32,12 @@ html body.antialiased {
   -moz-osx-font-smoothing: auto;
 }
 
+/* globals.css tints selections sage; the design uses the browser default. */
+.std-root ::selection {
+  background: highlight;
+  color: highlighttext;
+}
+
 .stage {
   position: relative;
   width: 100vw;

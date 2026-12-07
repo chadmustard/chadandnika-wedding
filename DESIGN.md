@@ -25,7 +25,7 @@ Chosen for classic, romantic script flourish paired with crisp, legible serif cl
 - **Body / Kicker / UI Copy**: **Spectral**
   - Weights: `300` (Light), `400` (Regular), `500` (Medium), plus italic `300`/`400`
   - CSS Stack: `"Spectral", Georgia, serif`
-  - Usage: `SAVE THE DATE` kicker (`letter-spacing: 0.34em` desktop / `0.30em` mobile), coordinates, body text, schedule & travel pages
+  - Usage: `SAVE THE DATE` kicker (`letter-spacing: 0.34em`), coordinates, body text, schedule & travel pages
 
 ### Loading the Fonts
 
@@ -56,7 +56,7 @@ The standalone reference file (`docs/design/save-the-date-11-11-27.html`) loads 
 ### Typographic Rules
 
 - **Numeric Consistency**: Always apply `font-variant-numeric: tabular-nums` on the date lockup and coordinates.
-- **No Wrapping on Desktop**: The horizontal date track (`11 · 11 · 27`) dynamically scales via `ResizeObserver` / `document.fonts.ready` (`fitDateTrack`) so it never wraps onto two lines.
+- **No Wrapping on Desktop**: The horizontal date track (`11 · 11 · 27`) dynamically scales via a window `resize` listener and `document.fonts.ready` (`fitDateTrack`) so it never wraps onto two lines.
 - **Vertical Stacking on Mobile**: Below `640px` or in portrait orientation, the interpunct dots (`·`) are hidden and `11`, `11`, `27` stack cleanly onto three lines.
 
 ---
@@ -69,7 +69,7 @@ The standalone reference file (`docs/design/save-the-date-11-11-27.html`) loads 
 - **Background Mode**: Solid Flat (`#0C0D10`)
 - **Map Coastline Graphic**: Enabled
 - **Background Motion**: Enabled (1.0x drift velocity)
-- **Outline Subtlety (Veil)**: `48%`
+- **Outline Subtlety (Veil)**: `48%` (the reference's `.vignette` layer is not rendered, so this has no effect)
 - **Show "Save the Date" Kicker**: Yes
 - **Show Coordinates (`22.8905° N · 109.9167° W`)**: No
 
@@ -115,6 +115,9 @@ The standalone reference file (`docs/design/save-the-date-11-11-27.html`) loads 
 - **Coastline Framing**: Full seamless North America coastline (Pacific coast extending north through California/Oregon/Washington/BC/Alaska, Baja Peninsula, mainland Sonora/Sinaloa coast, and Gulf/Atlantic coastline) tilted `-0.21 rad`. No artificial northern border cutoff.
 
 ### Mobile / Portrait (`max-width: 639px` or `orientation: portrait`)
+
+The text layout switches on that media query. The canvas switches its framing when the viewport is taller than it is wide, so a short landscape window under 640px gets the stacked date with the desktop coastline (same as the reference).
+
 - **"Save the Date" Kicker**: Horizontally centered across the viewport.
 - **Date Numbers**: Left-aligned and stacked vertically across three lines (`11` / `11` / `27`), `line-height: 0.94`, `clamp(4.6rem, 23vw, 7.2rem)`.
 - **Coastline Framing**: Zoomed tightly onto the Baja California Peninsula and Sea of Cortez, connecting seamlessly at the Colorado River Delta and continuing down the mainland coast off the right edge.
@@ -140,6 +143,7 @@ The standalone reference file (`docs/design/save-the-date-11-11-27.html`) loads 
 
 - **Source of truth**: this file, plus the standalone reference design at [`docs/design/save-the-date-11-11-27.html`](./docs/design/save-the-date-11-11-27.html). Open it in a browser to see the intended result.
 - **Save-the-date page**: `src/app/save-the-date/page.tsx` (fonts, metadata), `src/app/save-the-date/save-the-date.css` (styles), `src/components/save-the-date/SaveTheDate.tsx` (markup and canvas animation) and `src/components/save-the-date/coastline.ts` (coastline points). The port matches the reference design element for element; change both together.
-- **Gate**: `SAVE_THE_DATE_MODE` (see `src/lib/flags.ts`) is **on by default**. While it is on, middleware shows this page at every URL and nothing else on the site is reachable. Only `SAVE_THE_DATE_MODE=false` turns it off.
+- **Gate**: `SAVE_THE_DATE_MODE` (see `src/lib/flags.ts`) is **on by default**. While it is on, middleware shows this page at every page URL and nothing else on the site is reachable.
+- **Intentional differences from the reference**: a `theme-color` / `color-scheme: dark` meta tag to tint mobile browser bars, and `aria-hidden` on the canvas. Only `SAVE_THE_DATE_MODE=false` turns it off.
 - **RCS tester sign-up**: the `/api/notify` endpoint and `NotifySignup` table exist, but the page has no sign-up form yet, so the endpoint is closed. A future form should use Spectral for labels and buttons and the Ominous Obsidian tokens above, and must not disturb the hero lockup.
 - **Future pages** (RSVP, Travel, Accommodations, Schedule) share **Parisienne + Spectral** and the **Ominous Obsidian** tokens.

@@ -34,6 +34,7 @@ export const metadata: Metadata = {
   },
 };
 
+// Not in the reference file: tints the mobile browser bar to match the page.
 export const viewport: Viewport = {
   themeColor: '#0C0D10',
   colorScheme: 'dark',

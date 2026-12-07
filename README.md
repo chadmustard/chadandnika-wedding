@@ -29,7 +29,7 @@ Then open [http://localhost:3000/i/dev-bypass](http://localhost:3000/i/dev-bypas
 
 ## Save-the-date mode
 
-**On by default.** Every URL shows the save-the-date landing page (designed in [DESIGN.md](./DESIGN.md), reference file [`docs/design/save-the-date-11-11-27.html`](./docs/design/save-the-date-11-11-27.html)) and nothing else is reachable. Other pages show the landing page with the URL unchanged. APIs, public images and the image optimizer return 404. Set `SAVE_THE_DATE_MODE=false` (in `.env.local`, or in Vercel and redeploy) to open the normal invite flow. A missing or mistyped value keeps the site locked.
+**On by default.** Every page URL shows the save-the-date landing page (designed in [DESIGN.md](./DESIGN.md), reference file [`docs/design/save-the-date-11-11-27.html`](./docs/design/save-the-date-11-11-27.html)) and nothing else is reachable. Other pages show the landing page with the URL unchanged. APIs and public images return 404, the image optimizer returns 400, and `/robots.txt` disallows all crawlers. Set `SAVE_THE_DATE_MODE=false` (in `.env.local`, or in Vercel and redeploy) to open the normal invite flow. A missing or mistyped value keeps the site locked.
 
 Locally, visit `/i/dev-bypass` first (needs `ALLOW_DEV_BYPASS=true`) to see the full site while the mode is on.
 

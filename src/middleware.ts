@@ -10,13 +10,15 @@ import { isSaveTheDateMode } from '@/lib/flags';
 const PUBLIC_PATHS = ['/i', '/gate', '/api/unlock'];
 
 /**
- * The only paths reachable while save-the-date mode is on. `/_vercel` serves
- * Vercel Analytics; robots.txt should 404 normally, not return the landing
- * page. `/api/notify` (the RCS tester sign-up) stays closed until a sign-up
- * form ships on the landing page; add it back here then.
+ * The only paths reachable while save-the-date mode is on (prefix matches).
+ * `/_vercel/insights` and `/_vercel/speed-insights` serve Vercel Analytics;
+ * the rest of `/_vercel` (e.g. its image service) stays blocked. `/api/notify`
+ * (the RCS tester sign-up) stays closed until a sign-up form ships on the
+ * landing page; add it back here then.
  */
-const SAVE_THE_DATE_PATHS = ['/save-the-date', '/_vercel', '/robots.txt'];
-const SAVE_THE_DATE_FILES = ['/favicon.svg', '/favicon.ico'];
+const SAVE_THE_DATE_PATHS = ['/_vercel/insights', '/_vercel/speed-insights'];
+/** Exact matches. `/save-the-date/x` is rewritten to the landing page instead. */
+const SAVE_THE_DATE_FILES = ['/save-the-date', '/robots.txt', '/favicon.svg', '/favicon.ico'];
 
 /** Static files in `public/` that the normal site serves without a session. */
 const PUBLIC_FILE = /\.(?:svg|png|jpg|jpeg|gif|webp|ico)$/i;
@@ -33,7 +35,9 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Next internals (dev HMR, etc.) and, in dev, the error overlay's endpoints.
-  // The image optimizer is handled below because it can serve public images.
+  // `/_next/image` is checked below, but Next usually answers it before
+  // middleware runs. Its fetch of the source image does go through middleware,
+  // so in save-the-date mode it gets a 404 and the optimizer returns 400.
   if (
     (pathname.startsWith('/_next/') && !pathname.startsWith('/_next/image')) ||
     (process.env.NODE_ENV === 'development' && pathname.startsWith('/__nextjs'))
