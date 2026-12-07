@@ -31,7 +31,7 @@ Then open [http://localhost:3000/i/dev-chad](http://localhost:3000/i/dev-chad).
 
 Set `SAVE_THE_DATE_MODE=true` (in `.env.local`, or in Vercel and redeploy) and every page shows the save-the-date landing page instead of the invite flow. The URL stays the same, and the rest of the site and its APIs are hidden. Only `/api/notify` stays open. Locally, the `wedding_dev_bypass` cookie (`/i/dev-bypass`) still shows the full site.
 
-The landing page asks for a name and mobile number and saves them in the `NotifySignup` table. Add each number as a tester on the wedding RCS agent (RBM allows 20 tester invites a day, 200 in total), then set `testerAddedAt`. Signing up again with the same number only updates the name.
+The landing page asks for a name and mobile number and saves them in the `NotifySignup` table. Add each number as a tester on the wedding RCS agent (RBM allows 20 tester invites a day, 200 in total), then set `testerAddedAt`. Signing up again with the same number changes nothing. Anyone can type any number, so look over the list before inviting testers.
 
 ## Guest list & timelines
 

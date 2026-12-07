@@ -17,23 +17,12 @@ function clientKey(request: NextRequest): string {
 
 /**
  * Save-the-date sign-up: stores a name + phone so Chad can invite the number
- * as a tester on the wedding RCS agent. Signing up again with the same number
- * updates the name.
+ * as a tester on the wedding RCS agent. Anyone can type any number, so
+ * review entries before inviting them as testers.
  */
 export async function POST(request: NextRequest) {
   if (!isSaveTheDateMode() && !isDevBypassEnabled()) {
     return NextResponse.json({ error: 'Not found' }, { status: 404 });
-  }
-
-  const allowed = await rateLimit(`notify:${clientKey(request)}`, {
-    limit: 5,
-    windowMs: 15 * 60 * 1000,
-  });
-  if (!allowed) {
-    return NextResponse.json(
-      { error: 'Too many tries. Give it a few minutes.' },
-      { status: 429 },
-    );
   }
 
   let body: { name?: unknown; phone?: unknown; website?: unknown };
@@ -68,10 +57,25 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const allowed = await rateLimit(`notify:${clientKey(request)}`, {
+    limit: 10,
+    windowMs: 15 * 60 * 1000,
+  });
+  if (!allowed) {
+    return NextResponse.json(
+      { error: 'Too many tries. Give it a few minutes.' },
+      { status: 429 },
+    );
+  }
+
+  // Only counts real sign-up attempts, so typos don't lock anyone out.
+  // A number that's already signed up keeps its original name: re-submitting
+  // it can't rename someone else's entry, and the reply is the same either
+  // way, so it doesn't reveal who signed up.
   await prisma.notifySignup.upsert({
     where: { phone },
     create: { name, phone },
-    update: { name },
+    update: {},
   });
 
   return NextResponse.json({ ok: true });

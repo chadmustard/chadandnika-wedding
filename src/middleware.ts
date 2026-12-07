@@ -9,8 +9,11 @@ import { isSaveTheDateMode } from '@/lib/flags';
 
 const PUBLIC_PATHS = ['/i', '/gate', '/api/unlock'];
 
-/** Reachable while save-the-date mode is on. */
-const SAVE_THE_DATE_PATHS = ['/save-the-date', '/api/notify'];
+/**
+ * Reachable while save-the-date mode is on. `/_vercel` serves Vercel
+ * Analytics; robots.txt should 404 normally, not return the landing page.
+ */
+const SAVE_THE_DATE_PATHS = ['/save-the-date', '/api/notify', '/_vercel', '/robots.txt'];
 
 function matches(pathname: string, paths: string[]) {
   return paths.some((p) => pathname === p || pathname.startsWith(`${p}/`));
@@ -30,7 +33,11 @@ export async function middleware(request: NextRequest) {
     isDevBypassEnabled() &&
     request.cookies.get('wedding_dev_bypass')?.value === '1';
   if (isSaveTheDateMode() && !devBypass) {
-    if (matches(pathname, SAVE_THE_DATE_PATHS)) {
+    if (
+      matches(pathname, SAVE_THE_DATE_PATHS) ||
+      // Let local dev set the bypass cookie in the first place.
+      (pathname === '/i/dev-bypass' && isDevBypassEnabled())
+    ) {
       return NextResponse.next();
     }
     if (pathname.startsWith('/api/')) {
