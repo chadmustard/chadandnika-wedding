@@ -22,8 +22,7 @@ export async function GET(request: NextRequest, { params }: Params) {
     return response;
   }
 
-  // Backstop for save-the-date mode: middleware's matcher skips paths that
-  // end in an image extension, so check here too.
+  // Backstop for save-the-date mode, in case middleware ever lets this through.
   if (isSaveTheDateMode() && !isDevBypassEnabled()) {
     return NextResponse.redirect(new URL('/', origin));
   }

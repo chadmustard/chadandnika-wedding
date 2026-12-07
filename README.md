@@ -25,13 +25,15 @@ yarn prisma:seed:local
 yarn dev
 ```
 
-Then open [http://localhost:3000/i/dev-chad](http://localhost:3000/i/dev-chad).
+Then open [http://localhost:3000/i/dev-bypass](http://localhost:3000/i/dev-bypass) (save-the-date mode is on by default) and [http://localhost:3000/i/dev-chad](http://localhost:3000/i/dev-chad).
 
 ## Save-the-date mode
 
-Set `SAVE_THE_DATE_MODE=true` (in `.env.local`, or in Vercel and redeploy) and every page shows the save-the-date landing page instead of the invite flow. The URL stays the same, and the rest of the site and its APIs are hidden. Only `/api/notify` stays open. Locally, the `wedding_dev_bypass` cookie (`/i/dev-bypass`) still shows the full site.
+**On by default.** Every URL shows the save-the-date landing page (designed in [DESIGN.md](./DESIGN.md), reference file [`docs/design/save-the-date-11-11-27.html`](./docs/design/save-the-date-11-11-27.html)) and nothing else is reachable. Other pages show the landing page with the URL unchanged. APIs, public images and the image optimizer return 404. Set `SAVE_THE_DATE_MODE=false` (in `.env.local`, or in Vercel and redeploy) to open the normal invite flow. A missing or mistyped value keeps the site locked.
 
-The landing page asks for a name and mobile number and saves them in the `NotifySignup` table. Add each number as a tester on the wedding RCS agent (RBM allows 20 tester invites a day, 200 in total), then set `testerAddedAt`. Signing up again with the same number changes nothing. Anyone can type any number, so look over the list before inviting testers.
+Locally, visit `/i/dev-bypass` first (needs `ALLOW_DEV_BYPASS=true`) to see the full site while the mode is on.
+
+The RCS tester sign-up backend is in place but has no form yet: `/api/notify` saves a name and mobile number in the `NotifySignup` table, and middleware keeps it closed until a form ships (add it back to `SAVE_THE_DATE_PATHS` then). When it opens, add each number as a tester on the wedding RCS agent (RBM allows 20 tester invites a day, 200 in total), then set `testerAddedAt`. Signing up again with the same number changes nothing. Anyone can type any number, so look over the list before inviting testers.
 
 ## Guest list & timelines
 

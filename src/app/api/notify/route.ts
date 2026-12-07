@@ -19,6 +19,10 @@ function clientKey(request: NextRequest): string {
  * Save-the-date sign-up: stores a name + phone so Chad can invite the number
  * as a tester on the wedding RCS agent. Anyone can type any number, so
  * review entries before inviting them as testers.
+ *
+ * Closed for now: the landing page has no form yet, and middleware blocks
+ * this path in save-the-date mode. Add it to `SAVE_THE_DATE_PATHS` when a
+ * form ships.
  */
 export async function POST(request: NextRequest) {
   if (!isSaveTheDateMode() && !isDevBypassEnabled()) {
