@@ -73,8 +73,12 @@ export async function middleware(request: NextRequest) {
     return NextResponse.rewrite(landing);
   }
 
-  // Normal mode: public images and the image optimizer need no session.
-  if (pathname.startsWith('/_next/image') || PUBLIC_FILE.test(pathname)) {
+  // Normal mode: public images, the image optimizer and robots.txt need no session.
+  if (
+    pathname.startsWith('/_next/image') ||
+    PUBLIC_FILE.test(pathname) ||
+    pathname === '/robots.txt'
+  ) {
     return NextResponse.next();
   }
 

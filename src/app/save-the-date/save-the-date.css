@@ -35,7 +35,6 @@ html body.antialiased {
 /* globals.css tints selections sage; the design uses the browser default. */
 .std-root ::selection {
   background: highlight;
-  color: highlighttext;
 }
 
 .stage {

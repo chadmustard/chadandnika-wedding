@@ -143,7 +143,7 @@ The text layout switches on that media query. The canvas switches its framing wh
 
 - **Source of truth**: this file, plus the standalone reference design at [`docs/design/save-the-date-11-11-27.html`](./docs/design/save-the-date-11-11-27.html). Open it in a browser to see the intended result.
 - **Save-the-date page**: `src/app/save-the-date/page.tsx` (fonts, metadata), `src/app/save-the-date/save-the-date.css` (styles), `src/components/save-the-date/SaveTheDate.tsx` (markup and canvas animation) and `src/components/save-the-date/coastline.ts` (coastline points). The port matches the reference design element for element; change both together.
-- **Gate**: `SAVE_THE_DATE_MODE` (see `src/lib/flags.ts`) is **on by default**. While it is on, middleware shows this page at every page URL and nothing else on the site is reachable.
-- **Intentional differences from the reference**: a `theme-color` / `color-scheme: dark` meta tag to tint mobile browser bars, and `aria-hidden` on the canvas. Only `SAVE_THE_DATE_MODE=false` turns it off.
+- **Gate**: `SAVE_THE_DATE_MODE` (see `src/lib/flags.ts`) is **on by default**. While it is on, middleware shows this page at every page URL and nothing else on the site is reachable. Only `SAVE_THE_DATE_MODE=false` turns it off.
+- **Intentional differences from the reference**: a `theme-color` / `color-scheme: dark` meta tag to tint mobile browser bars, and `aria-hidden` on the canvas.
 - **RCS tester sign-up**: the `/api/notify` endpoint and `NotifySignup` table exist, but the page has no sign-up form yet, so the endpoint is closed. A future form should use Spectral for labels and buttons and the Ominous Obsidian tokens above, and must not disturb the hero lockup.
 - **Future pages** (RSVP, Travel, Accommodations, Schedule) share **Parisienne + Spectral** and the **Ominous Obsidian** tokens.
