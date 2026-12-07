@@ -144,8 +144,13 @@ html body.antialiased {
     transform: translateY(calc(16px + 0.705 * clamp(4.6rem, 23vw, 7.2rem) - 25vh));
   }
 
+  /*
+   * Drop the date to the bottom of the screen, so the gap under "27" matches
+   * the gap to the left of the numbers (padding plus the track's 0.1em).
+   */
   .date-stage {
     justify-content: flex-start;
+    transform: translateY(calc(50vh - 1.52 * clamp(4.6rem, 23vw, 7.2rem) - 52.4px));
   }
 
   .date-track {
