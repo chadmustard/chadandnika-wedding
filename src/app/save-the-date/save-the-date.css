@@ -1,0 +1,164 @@
+/*
+ * Save-the-date landing page. Ported from docs/design/save-the-date-11-11-27.html
+ * (see DESIGN.md); keep the two in step. Only this route imports this file.
+ *
+ * The `html body` selectors outrank the app's globals.css, and
+ * `body.antialiased` undoes the root layout's Tailwind class, so the page
+ * renders like the standalone design.
+ */
+
+/* Tokens live on the page wrapper, where next/font defines the font variables. */
+.std-root {
+  --bg-base: #0c0d10;
+  --date-color: #f7f1e4;
+  --accent-color: #d4b370;
+  --kicker-color: rgba(228, 214, 184, 0.88);
+  --display-font: var(--font-parisienne), 'Parisienne', Georgia, cursive;
+  --body-font: var(--font-spectral), 'Spectral', Georgia, serif;
+  color: var(--date-color);
+  font-family: var(--body-font);
+}
+
+html,
+html body,
+html body.antialiased {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #0c0d10;
+  color: #f7f1e4;
+  line-height: normal;
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+}
+
+/* globals.css tints selections sage; the design uses the browser default. */
+.std-root ::selection {
+  background: highlight;
+}
+
+.stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #0c0d10;
+}
+
+.stage canvas#coastline-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.centerpiece {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  padding: 2rem 1rem;
+  animation: riseIn 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.kicker {
+  font-family: var(--body-font);
+  font-weight: 400;
+  font-size: clamp(0.95rem, 1.55vw, 1.2rem);
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--kicker-color);
+  margin-bottom: 0.85rem;
+}
+
+.date-stage {
+  width: min(94vw, 1240px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  padding: 0.75rem 0;
+}
+
+.date-track {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22em;
+  padding: 0 0.25em;
+  white-space: nowrap;
+  transform-origin: center center;
+  font-family: var(--display-font);
+  font-size: clamp(4.5rem, 15vw, 12rem);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.12;
+  color: var(--date-color);
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.15s ease-out;
+}
+
+.date-part {
+  color: var(--date-color);
+}
+
+.date-dot {
+  font-size: 0.52em;
+  color: var(--accent-color);
+  opacity: 0.88;
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 639px), (orientation: portrait) {
+  .centerpiece {
+    align-items: flex-start;
+    text-align: left;
+    padding: 2rem;
+  }
+
+  .kicker {
+    width: 100%;
+    text-align: center;
+  }
+
+  .date-stage {
+    justify-content: flex-start;
+  }
+
+  .date-track {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.02em;
+    padding: 0 0.1em;
+    font-size: clamp(4.6rem, 23vw, 7.2rem);
+    line-height: 0.94;
+    transform-origin: left center;
+  }
+
+  .date-dot {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .centerpiece {
+    animation: none;
+  }
+}

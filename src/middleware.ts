@@ -5,27 +5,87 @@ import {
   isDevBypassEnabled,
 } from '@/lib/session-edge';
 import { anyEventOpen } from '@/lib/events';
+import { isSaveTheDateMode } from '@/lib/flags';
 
 const PUBLIC_PATHS = ['/i', '/gate', '/api/unlock'];
 
+/**
+ * The only paths reachable while save-the-date mode is on (prefix matches).
+ * `/_vercel/insights` and `/_vercel/speed-insights` serve Vercel Analytics;
+ * the rest of `/_vercel` (e.g. its image service) stays blocked.
+ */
+const SAVE_THE_DATE_PATHS = ['/_vercel/insights', '/_vercel/speed-insights'];
+/** Exact matches. `/save-the-date/x` is rewritten to the landing page instead. */
+const SAVE_THE_DATE_FILES = ['/save-the-date', '/robots.txt', '/favicon.svg'];
+
+/** Static files in `public/` that the normal site serves without a session. */
+const PUBLIC_FILE = /\.(?:svg|png|jpg|jpeg|gif|webp|ico)$/i;
+
+function matches(pathname: string, paths: string[]) {
+  return paths.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
 function isPublic(pathname: string) {
-  return PUBLIC_PATHS.some(
-    (p) => pathname === p || pathname.startsWith(`${p}/`),
-  );
+  return matches(pathname, PUBLIC_PATHS);
 }
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Next internals (dev HMR, etc.) and, in dev, the error overlay's endpoints.
+  // `/_next/image` is checked below, but Next usually answers it before
+  // middleware runs. Its fetch of the source image does go through middleware,
+  // so in save-the-date mode it gets a 404 and the optimizer returns 400.
+  if (
+    (pathname.startsWith('/_next/') && !pathname.startsWith('/_next/image')) ||
+    (process.env.NODE_ENV === 'development' && pathname.startsWith('/__nextjs'))
+  ) {
+    return NextResponse.next();
+  }
+
+  // Save-the-date mode: every page shows the landing page (URL unchanged) and
+  // the rest of the site, including its APIs and public images, is hidden.
+  // Local dev can still see the full site with the dev bypass cookie.
+  const devBypass =
+    isDevBypassEnabled() &&
+    request.cookies.get('wedding_dev_bypass')?.value === '1';
+  if (isSaveTheDateMode() && !devBypass) {
+    if (
+      matches(pathname, SAVE_THE_DATE_PATHS) ||
+      SAVE_THE_DATE_FILES.includes(pathname) ||
+      // Let local dev set the bypass cookie in the first place.
+      (pathname === '/i/dev-bypass' && isDevBypassEnabled())
+    ) {
+      return NextResponse.next();
+    }
+    // APIs, the image optimizer and static files: plain 404.
+    if (
+      pathname.startsWith('/api/') ||
+      pathname.startsWith('/_next/image') ||
+      PUBLIC_FILE.test(pathname)
+    ) {
+      return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    }
+    const landing = request.nextUrl.clone();
+    landing.pathname = '/save-the-date';
+    return NextResponse.rewrite(landing);
+  }
+
+  // Normal mode: public images, the image optimizer and robots.txt need no session.
+  if (
+    pathname.startsWith('/_next/image') ||
+    PUBLIC_FILE.test(pathname) ||
+    pathname === '/robots.txt'
+  ) {
+    return NextResponse.next();
+  }
 
   if (isPublic(pathname)) {
     return NextResponse.next();
   }
 
   // Dev bypass cookie (local only)
-  if (
-    isDevBypassEnabled() &&
-    request.cookies.get('wedding_dev_bypass')?.value === '1'
-  ) {
+  if (devBypass) {
     return NextResponse.next();
   }
 
@@ -54,7 +114,7 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
-  ],
+  // Everything except build assets, so save-the-date mode can also hide
+  // public images and the image optimizer. Normal mode lets those through above.
+  matcher: ['/((?!_next/static).*)'],
 };

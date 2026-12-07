@@ -1,0 +1,148 @@
+# DESIGN.md — Chad & Veronika Wedding Website (11 · 11 · 27)
+
+Design system, typography, color tokens, and layout specifications for the **November 11, 2027** Save the Date site and wedding repository.
+
+---
+
+## 1. Concept & Event Details
+
+- **Couple**: Chad & Veronika
+- **Date**: November 11, 2027 (`11 · 11 · 27`)
+- **Destination**: Cabo San Lucas, Baja California Sur, Mexico (`22.8905° N · 109.9167° W`)
+- **Hero Philosophy**: Minimal, atmospheric typographic lockup focused strictly on **"Save the Date"** and **`11 · 11 · 27`**, paired with a subtle animated North America / Baja California coastline outline and breathing beacon at Land's End.
+
+---
+
+## 2. Typography (Figma Pairing 21: Parisienne + Spectral)
+
+Chosen for classic, romantic script flourish paired with crisp, legible serif clarity.
+
+- **Display / Date Lockup**: **Parisienne**
+  - Weight: `400` (Regular)
+  - Style: Romantic cursive handwriting script
+  - CSS Stack: `"Parisienne", Georgia, cursive`
+  - Usage: Hero date numbers (`11 · 11 · 27`), section headings, couple monogram accents
+- **Body / Kicker / UI Copy**: **Spectral**
+  - Weights: `300` (Light), `400` (Regular), `500` (Medium), plus italic `300`/`400`
+  - CSS Stack: `"Spectral", Georgia, serif`
+  - Usage: `SAVE THE DATE` kicker (`letter-spacing: 0.34em`), coordinates, body text, schedule & travel pages
+
+### Loading the Fonts
+
+In this repo, load fonts with `next/font/google` (self-hosted, no request to Google at runtime), as `src/app/save-the-date/page.tsx` does:
+
+```ts
+import { Parisienne, Spectral } from 'next/font/google';
+
+const parisienne = Parisienne({ subsets: ['latin'], weight: '400', variable: '--font-parisienne', display: 'swap' });
+const spectral = Spectral({
+  subsets: ['latin'],
+  weight: ['300', '400', '500'],
+  style: ['normal', 'italic'],
+  variable: '--font-spectral',
+  display: 'swap',
+});
+```
+
+The standalone reference file (`docs/design/save-the-date-11-11-27.html`) loads the same families from Google Fonts:
+
+```html
+<link
+  href="https://fonts.googleapis.com/css2?family=Parisienne&family=Spectral:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap"
+  rel="stylesheet"
+/>
+```
+
+### Typographic Rules
+
+- **Numeric Consistency**: Always apply `font-variant-numeric: tabular-nums` on the date lockup and coordinates.
+- **No Wrapping on Desktop**: The horizontal date track (`11 · 11 · 27`) dynamically scales via a window `resize` listener and `document.fonts.ready` (`fitDateTrack`) so it never wraps onto two lines.
+- **Vertical Stacking on Mobile**: Below `640px` or in portrait orientation, the interpunct dots (`·`) are hidden and `11`, `11`, `27` stack cleanly onto three lines.
+
+---
+
+## 3. Color System
+
+### Active Export Configuration
+
+- **Selected Palette**: **Ominous Obsidian** (`ominous-obsidian`)
+- **Background Mode**: Solid Flat (`#0C0D10`)
+- **Map Coastline Graphic**: Enabled
+- **Background Motion**: Enabled (1.0x drift velocity)
+- **Outline Subtlety (Veil)**: `48%` (the reference's `.vignette` layer is not rendered, so this has no effect)
+- **Show "Save the Date" Kicker**: Yes
+- **Show Coordinates (`22.8905° N · 109.9167° W`)**: No
+
+### Ready-to-Use CSS Tokens (Active Palette: Ominous Obsidian)
+
+```css
+:root {
+  --color-bg-page: #070708;
+  --color-bg-solid: #0C0D10;
+  --color-bg-surface: #101114;
+  --color-radial-center: #16171B;
+  --color-radial-outer: #050506;
+  --color-glow-a: rgba(196, 160, 92, 0.14);
+  --color-glow-b: rgba(72, 82, 94, 0.16);
+  --color-text-primary: #F7F1E4;
+  --color-text-accent: #D4B370;
+  --color-text-kicker: rgba(228, 214, 184, 0.88);
+  --coast-primary-rgb: 242, 234, 216;
+  --coast-secondary-rgb: 204, 168, 98;
+  --coast-warm-echo-rgb: 214, 176, 102;
+  --font-display: "Parisienne", Georgia, cursive;
+  --font-body: "Spectral", Georgia, serif;
+}
+```
+
+### Curated Theme Reference
+
+| Theme | Page Base | Solid Flat | Radial Gradient | Primary Text | Accent / Dots |
+| --- | --- | --- | --- | --- | --- |
+| Royal Blue | `#08163E` | `#1238A3` | `#1847B8` → `#071336` | `#FFFFFF` | `#C9DCFF` |
+| Electric Blue | `#2733CC` | `#3D4BFF` | `#4E5CFF` → `#2A36D1` | `#FFFFFF` | `#D6DCFF` |
+| Cobalt Ocean | `#061834` | `#0E438C` | `#124D9E` → `#05142C` | `#FFFFFF` | `#BAE0FF` |
+| Sapphire & Gold | `#060F2E` | `#0E2466` | `#173688` → `#050C26` | `#FFF9EC` | `#E4C47E` |
+| Deep Adriatic | `#051A24` | `#0B465C` | `#0F526B` → `#041620` | `#FFFFFF` | `#B4E8EF` |
+| Ominous Obsidian *(Active)* | `#070708` | `#0C0D10` | `#16171B` → `#050506` | `#F7F1E4` | `#D4B370` |
+
+---
+
+## 4. Responsive Layout & Framing
+
+### Desktop / Landscape
+- **Date Lockup**: Centered horizontally (`11 · 11 · 27`) with `Save the Date` centered above.
+- **Coastline Framing**: Full seamless North America coastline (Pacific coast extending north through California/Oregon/Washington/BC/Alaska, Baja Peninsula, mainland Sonora/Sinaloa coast, and Gulf/Atlantic coastline) tilted `-0.21 rad`. No artificial northern border cutoff.
+
+### Mobile / Portrait (`max-width: 639px` or `orientation: portrait`)
+
+The text layout switches on that media query. The canvas switches its framing when the viewport is taller than it is wide, so a short landscape window under 640px gets the stacked date with the desktop coastline (same as the reference).
+
+- **"Save the Date" Kicker**: Horizontally centered across the viewport.
+- **Date Numbers**: Left-aligned and stacked vertically across three lines (`11` / `11` / `27`), `line-height: 0.94`, `clamp(4.6rem, 23vw, 7.2rem)`.
+- **Coastline Framing**: Zoomed tightly onto the Baja California Peninsula and Sea of Cortez, connecting seamlessly at the Colorado River Delta and continuing down the mainland coast off the right edge.
+- **Cabo Beacon Placement**: Pinned to `(78% width, 77% height)` in the lower right-hand corner so the pinging location stays clearly visible opposite the left-aligned date.
+
+---
+
+## 5. Motion & Accessibility
+
+- **Reduced Motion**: Respects `@media (prefers-reduced-motion: reduce)` and `window.matchMedia('(prefers-reduced-motion: reduce)')`, disabling rise-in animations, canvas drift, particle shimmer, and pointer parallax.
+- **Screen Readers**: The hero `<h1>` carries `aria-label="November 11, 2027 — 11 11 27"`, while decorative `·` separators and the `<canvas>` layer are hidden from assistive technology.
+
+---
+
+## 6. Messaging & RCS Brand Asset Specs
+
+- **Minimal RCS Monogram**: `C & V` in **Parisienne** centered on a dark midnight navy (`#071422`) or matching Royal Blue ground.
+- **Recommended Export Specs**: `1024 × 1024 px` square PNG/SVG with centered circular safe-zone padding so carrier messaging apps crop cleanly to a circle.
+
+---
+
+## 7. Where This Lives in the Repo
+
+- **Source of truth**: this file, plus the standalone reference design at [`docs/design/save-the-date-11-11-27.html`](./docs/design/save-the-date-11-11-27.html). Open it in a browser to see the intended result.
+- **Save-the-date page**: `src/app/save-the-date/page.tsx` (fonts, metadata), `src/app/save-the-date/save-the-date.css` (styles), `src/components/save-the-date/SaveTheDate.tsx` (markup and canvas animation) and `src/components/save-the-date/coastline.ts` (coastline points). The port matches the reference design element for element; change both together.
+- **Gate**: `SAVE_THE_DATE_MODE` (see `src/lib/flags.ts`) is **on by default**. While it is on, middleware shows this page at every page URL and nothing else on the site is reachable. Only `SAVE_THE_DATE_MODE=false` turns it off.
+- **Intentional differences from the reference**: a `theme-color` / `color-scheme: dark` meta tag to tint mobile browser bars, and `aria-hidden` on the canvas.
+- **Future pages** (RSVP, Travel, Accommodations, Schedule) share **Parisienne + Spectral** and the **Ominous Obsidian** tokens.

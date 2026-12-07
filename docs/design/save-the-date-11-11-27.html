@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Save the Date — 11 · 11 · 27</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Parisienne&family=Spectral:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #0C0D10;
+      --date-color: #F7F1E4;
+      --accent-color: #D4B370;
+      --kicker-color: rgba(228, 214, 184, 0.88);
+      --display-font: "Parisienne", Georgia, cursive;
+      --body-font: "Spectral", Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-base);
+      color: var(--date-color);
+      font-family: var(--body-font);
+    }
+
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #0C0D10;
+    }
+
+    canvas#coastline-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse at 45% 50%,
+        transparent 18%,
+        rgba(5, 5, 6, 0.48) 64%,
+        rgba(5, 5, 6, 0.92) 100%
+      );
+    }
+
+    .centerpiece {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      width: 100%;
+      padding: 2rem 1rem;
+      animation: riseIn 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .kicker {
+      font-family: var(--body-font);
+      font-weight: 400;
+      font-size: clamp(0.95rem, 1.55vw, 1.2rem);
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: var(--kicker-color);
+      margin-bottom: 0.85rem;
+    }
+
+    .date-stage {
+      width: min(94vw, 1240px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
+      padding: 0.75rem 0;
+    }
+
+    .date-track {
+      display: inline-flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.22em;
+      padding: 0 0.25em;
+      white-space: nowrap;
+      transform-origin: center center;
+      font-family: var(--display-font);
+      font-size: clamp(4.5rem, 15vw, 12rem);
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      line-height: 1.12;
+      color: var(--date-color);
+      
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.15s ease-out;
+    }
+
+    .date-part {
+      color: var(--date-color);
+    }
+
+    .date-dot {
+      font-size: 0.52em;
+      color: var(--accent-color);
+      opacity: 0.88;
+    }
+
+    .coords {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      font-family: var(--body-font);
+      font-weight: 300;
+      font-size: 0.78rem;
+      letter-spacing: 0.24em;
+      color: var(--accent-color);
+      opacity: 0.84;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @keyframes riseIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 639px), (orientation: portrait) {
+      .centerpiece {
+        align-items: flex-start;
+        text-align: left;
+        padding: 2rem;
+      }
+
+      .kicker {
+        width: 100%;
+        text-align: center;
+      }
+
+      .date-stage {
+        justify-content: flex-start;
+      }
+
+      .date-track {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.02em;
+        padding: 0 0.1em;
+        font-size: clamp(4.6rem, 23vw, 7.2rem);
+        line-height: 0.94;
+        transform-origin: left center;
+      }
+
+      .date-dot {
+        display: none;
+      }
+
+      .coords {
+        left: 2.25rem;
+        transform: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .centerpiece {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" aria-label="Save the date for 11 11 27">
+    <canvas id="coastline-canvas"></canvas>
+    
+
+    <section class="centerpiece">
+      <p class="kicker">Save the Date</p>
+      <h1 class="date-stage" id="date-stage" aria-label="November 11, 2027 — 11 11 27">
+        <span class="date-track" id="date-track">
+          <span class="date-part">11</span>
+          <span class="date-dot" aria-hidden="true">·</span>
+          <span class="date-part">11</span>
+          <span class="date-dot" aria-hidden="true">·</span>
+          <span class="date-part">27</span>
+        </span>
+      </h1>
+    </section>
+
+    
+  </main>
+
+  <script>
+    (function () {
+      const dateStage = document.getElementById('date-stage');
+      const dateTrack = document.getElementById('date-track');
+
+      function fitDateTrack() {
+        if (!dateStage || !dateTrack) return;
+        const available = Math.max(240, dateStage.clientWidth - 16);
+        const natural = dateTrack.scrollWidth;
+        if (natural <= 0) return;
+        const fitScale = Math.min(1, available / natural);
+        dateTrack.style.transform = 'scale(' + fitScale.toFixed(4) + ')';
+      }
+
+      window.addEventListener('resize', fitDateTrack);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(fitDateTrack);
+      }
+      fitDateTrack();
+
+      const canvas = document.getElementById('coastline-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const BAJA = [{"x":130.48,"y":99.18},{"x":137.94,"y":112.1},{"x":146.01,"y":123.32},{"x":142.91,"y":126.72},{"x":155.95,"y":147.12},{"x":165.27,"y":167.52},{"x":170.86,"y":186.9},{"x":183.29,"y":200.5},{"x":197.88,"y":215.8},{"x":212.48,"y":231.1},{"x":223.66,"y":251.5},{"x":210.31,"y":260.68},{"x":193.85,"y":258.3},{"x":200.06,"y":269.52},{"x":217.45,"y":282.1},{"x":241.37,"y":296.72},{"x":256.9,"y":312.7},{"x":274.6,"y":327.32},{"x":283.92,"y":346.7},{"x":285.78,"y":368.12},{"x":298.21,"y":379},{"x":315.91,"y":390.9},{"x":334.55,"y":402.12},{"x":344.8,"y":408.24},{"x":350.08,"y":419.12},{"x":354.43,"y":427.28},{"x":361.57,"y":421.16},{"x":369.65,"y":408.58},{"x":361.57,"y":395.32},{"x":354.12,"y":385.12},{"x":342,"y":383.76},{"x":331.44,"y":372.88},{"x":328.34,"y":356.9},{"x":319.02,"y":338.88},{"x":309.7,"y":320.86},{"x":303.49,"y":304.88},{"x":295.1,"y":293.32},{"x":284.85,"y":282.1},{"x":280.82,"y":274.96},{"x":268.39,"y":258.3},{"x":254.72,"y":238.92},{"x":241.06,"y":220.9},{"x":228.94,"y":203.9},{"x":215.59,"y":180.1},{"x":205.03,"y":160.72},{"x":201.3,"y":150.52},{"x":200.06,"y":133.52},{"x":201.92,"y":123.32}];
+      const PACIFIC_NORTH = [{"x":130.48,"y":99.18},{"x":125.83,"y":88.3},{"x":87.93,"y":48.86},{"x":26.43,"y":33.9},{"x":-17.98,"y":-39.88},{"x":-36.93,"y":-79.32},{"x":-77.62,"y":-136.1},{"x":-95.94,"y":-169.76},{"x":-90.04,"y":-224.5},{"x":-85.07,"y":-312.22},{"x":-81.97,"y":-366.28},{"x":-105.57,"y":-439.72},{"x":-163.96,"y":-476.1},{"x":-221.42,"y":-523.7},{"x":-316.16,"y":-603.6},{"x":-435.74,"y":-734.5},{"x":-586.38,"y":-822.9},{"x":-872.13,"y":-833.1},{"x":-1139.25,"y":-712.4}];
+      const MAINLAND = [{"x":201.92,"y":123.32},{"x":207.2,"y":124.68},{"x":225.84,"y":132.5},{"x":241.68,"y":140.32},{"x":260,"y":157.32},{"x":268.39,"y":183.5},{"x":281.75,"y":210.7},{"x":295.1,"y":228.72},{"x":314.36,"y":247.08},{"x":323.68,"y":255.92},{"x":337.65,"y":271.9},{"x":353.19,"y":288.9},{"x":369.65,"y":312.7},{"x":381.14,"y":334.8},{"x":399.77,"y":351.12},{"x":416.24,"y":370.5},{"x":437.05,"y":390.9},{"x":462.83,"y":416.4},{"x":481.46,"y":441.9},{"x":492.95,"y":463.32},{"x":498.24,"y":474.88},{"x":496.06,"y":493.92},{"x":499.17,"y":503.1},{"x":485.19,"y":511.26},{"x":496.99,"y":530.3},{"x":515.63,"y":548.32},{"x":528.67,"y":557.5},{"x":556.01,"y":578.92},{"x":592.35,"y":594.9},{"x":614.09,"y":605.44},{"x":642.04,"y":619.72},{"x":665.34,"y":632.3},{"x":697.95,"y":645.9},{"x":729.01,"y":659.5},{"x":753.24,"y":665.96},{"x":781.81,"y":669.7},{"x":811.32,"y":656.1},{"x":840.83,"y":660.52},{"x":868.78,"y":679.9},{"x":902.95,"y":711.18}];
+      const EAST_NA = [{"x":902.95,"y":711.18},{"x":909.16,"y":686.7},{"x":920.65,"y":658.48},{"x":938.04,"y":632.3},{"x":959.79,"y":617.68},{"x":941.15,"y":599.32},{"x":999.23,"y":599.32},{"x":1025.63,"y":576.2},{"x":1046.75,"y":547.3},{"x":1052.97,"y":520.1},{"x":1071.6,"y":485.76},{"x":1061.35,"y":473.52},{"x":1030.29,"y":470.12},{"x":983.39,"y":481.68},{"x":961.03,"y":493.92},{"x":956.37,"y":530.3},{"x":934.94,"y":555.12},{"x":915.99,"y":571.1},{"x":884.31,"y":578.92},{"x":836.17,"y":588.1},{"x":809.77,"y":571.1},{"x":782.43,"y":552.4},{"x":768.46,"y":521.12},{"x":745.47,"y":489.5},{"x":729.01,"y":448.7},{"x":733.05,"y":407.9},{"x":734.29,"y":367.1},{"x":750.75,"y":322.9},{"x":746.09,"y":260},{"x":823.74,"y":209},{"x":907.61,"y":200.5},{"x":997.68,"y":217.5},{"x":1081.54,"y":172.28},{"x":1196.46,"y":254.9},{"x":1227.52,"y":370.5},{"x":1279.7,"y":328.68},{"x":1266.35,"y":237.9},{"x":1249.27,"y":117.2},{"x":1421.65,"y":6.7},{"x":1469.79,"y":-173.5},{"x":1595.59,"y":-221.1},{"x":1688.76,"y":-319.7},{"x":1904.63,"y":-386}];
+      const RIDGE = [{"x":224.29,"y":164.8},{"x":249.13,"y":205.6},{"x":273.98,"y":249.8},{"x":308.15,"y":297.4},{"x":339.21,"y":351.8},{"x":364.06,"y":399.4},{"x":379.59,"y":440.2},{"x":404.43,"y":477.6}];
+      const CABO = {"x":354.43,"y":427.28};
+
+      const BASE_ALPHA = 0.45;
+      const OUTER_ALPHA = 0.25;
+      const SPEED = 1;
+      const ENABLE_MOTION = true;
+      const reducedMotion = !ENABLE_MOTION || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let width = 0;
+      let height = 0;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let mouseX = 0;
+      let mouseY = 0;
+      let targetX = 0;
+      let targetY = 0;
+
+      const particles = Array.from({ length: 48 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 0.6 + Math.random() * 1.4,
+        vy: -0.00004 - Math.random() * 0.00009,
+        vx: (Math.random() - 0.5) * 0.00005,
+        alpha: 0.1 + Math.random() * 0.34,
+        hue: Math.random() > 0.35 ? '240, 232, 212' : '214, 176, 102'
+      }));
+
+      function resizeCanvas() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (reducedMotion) render(0);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      if (!reducedMotion) {
+        window.addEventListener('pointermove', (e) => {
+          targetX = (e.clientX / width - 0.5) * 26;
+          targetY = (e.clientY / height - 0.5) * 18;
+        });
+      }
+
+      function traceSmoothPath(pts) {
+        if (pts.length < 2) return;
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length - 1; i++) {
+          const xc = (pts[i].x + pts[i + 1].x) * 0.5;
+          const yc = (pts[i].y + pts[i + 1].y) * 0.5;
+          ctx.quadraticCurveTo(pts[i].x, pts[i].y, xc, yc);
+        }
+        const last = pts[pts.length - 1];
+        ctx.lineTo(last.x, last.y);
+      }
+
+      function drawAnimatedTrace(pts, t, color, widthPx, dashPattern, speedFactor) {
+        traceSmoothPath(pts);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = widthPx;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.setLineDash(dashPattern);
+        ctx.lineDashOffset = -t * speedFactor;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function render(now) {
+        const t = reducedMotion ? 0 : now * 0.001 * SPEED;
+        if (!reducedMotion) {
+          mouseX += (targetX - mouseX) * 0.035;
+          mouseY += (targetY - mouseY) * 0.035;
+        }
+
+        ctx.clearRect(0, 0, width, height);
+
+        for (const p of particles) {
+          if (!reducedMotion) {
+            p.x = (p.x + p.vx + 1) % 1;
+            p.y = (p.y + p.vy + 1) % 1;
+          }
+          const shimmer = 0.65 + 0.35 * Math.sin(t * 1.4 + p.x * 12);
+          ctx.fillStyle = `rgba(${p.hue}, ${(p.alpha * shimmer).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(p.x * width, p.y * height, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.save();
+        const isPortrait = width < height;
+        const driftX = reducedMotion ? 0 : Math.sin(t * 0.14) * (isPortrait ? 8 : 14) - mouseX * (isPortrait ? 0.5 : 1);
+        const driftY = reducedMotion ? 0 : Math.cos(t * 0.11) * (isPortrait ? 7 : 10) - mouseY * (isPortrait ? 0.5 : 1);
+
+        if (isPortrait) {
+          // Mobile portrait: zoom tightly onto the Baja Peninsula with Cabo anchored in lower-right
+          const mobileScale = Math.max(width / 370, height / 680);
+          const tilt = 0.06 + (reducedMotion ? 0 : Math.sin(t * 0.08) * 0.012);
+          ctx.translate(width * 0.78 + driftX, height * 0.77 + driftY);
+          ctx.rotate(tilt);
+          ctx.scale(mobileScale, mobileScale);
+          ctx.translate(-CABO.x, -CABO.y);
+        } else {
+          // Desktop: seamless North America coastline framing
+          const desktopScale = Math.max(width / 1080, height / 760) * 1.12;
+          const tilt = -0.21 + (reducedMotion ? 0 : Math.sin(t * 0.08) * 0.015);
+          ctx.translate(width * 0.56 + driftX, height * 0.52 + driftY);
+          ctx.rotate(tilt);
+          ctx.scale(desktopScale, desktopScale);
+          ctx.translate(-520, -370);
+        }
+
+        ctx.save();
+        ctx.translate(-10, 8);
+        drawAnimatedTrace(BAJA, t, 'rgba(118, 110, 96, 0.3)', 1.1, [8, 18, 28, 12], 8);
+        drawAnimatedTrace(PACIFIC_NORTH, t, 'rgba(118, 110, 96, 0.24)', 1.0, [8, 22], -7);
+        drawAnimatedTrace(RIDGE, t, 'rgba(118, 110, 96, 0.24)', 1.0, [4, 16], -6);
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(5, -4);
+        drawAnimatedTrace(BAJA, t, `rgba(214, 176, 102, ${(BASE_ALPHA * 0.6).toFixed(2)})`, 1.15, [42, 26, 12, 34], 11);
+        drawAnimatedTrace(MAINLAND, t, `rgba(204, 168, 98, ${(OUTER_ALPHA * 0.75).toFixed(2)})`, 1.0, [30, 42], 7);
+        ctx.restore();
+
+        drawAnimatedTrace(BAJA, t, `rgba(242, 234, 216, ${BASE_ALPHA})`, 1.65, [110, 48, 34, 62], 18);
+        drawAnimatedTrace(PACIFIC_NORTH, t, `rgba(242, 234, 216, ${(BASE_ALPHA * 0.72).toFixed(2)})`, 1.35, [80, 44, 24, 58], -13);
+        drawAnimatedTrace(MAINLAND, t, `rgba(204, 168, 98, ${OUTER_ALPHA})`, 1.15, [64, 54, 18, 70], 12);
+        if (!isPortrait) {
+          drawAnimatedTrace(EAST_NA, t, `rgba(142, 134, 118, ${(OUTER_ALPHA * 0.72).toFixed(2)})`, 0.9, [24, 52, 10, 68], -9);
+        }
+        drawAnimatedTrace(BAJA, t, 'rgba(242, 234, 216, 0.72)', 2.0, [36, 780], 46);
+
+        const emberPulse = 0.5 + 0.5 * Math.sin(t * 1.45);
+        const glowRadius = (isPortrait ? 24 : 18) + emberPulse * 24;
+        const grad = ctx.createRadialGradient(CABO.x, CABO.y, 0, CABO.x, CABO.y, glowRadius);
+        grad.addColorStop(0, `rgba(242, 234, 216, ${(0.62 + emberPulse * 0.35).toFixed(2)})`);
+        grad.addColorStop(0.45, 'rgba(214, 176, 102, 0.28)');
+        grad.addColorStop(1, 'rgba(5, 5, 6, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(CABO.x, CABO.y, glowRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = `rgba(242, 234, 216, ${(0.75 + emberPulse * 0.25).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(CABO.x, CABO.y, isPortrait ? 2.6 : 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+
+        if (!reducedMotion) {
+          requestAnimationFrame(render);
+        }
+      }
+
+      resizeCanvas();
+      if (!reducedMotion) {
+        requestAnimationFrame(render);
+      }
+    })();
+  </script>
+</body>
+</html>

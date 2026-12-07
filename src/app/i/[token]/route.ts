@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { EVENTS, anyEventOpen, isEventSlug } from '@/lib/events';
 import { isDevBypassEnabled, startGuestSession } from '@/lib/session';
+import { isSaveTheDateMode } from '@/lib/flags';
 
 type Params = { params: { token: string } };
 
@@ -19,6 +20,11 @@ export async function GET(request: NextRequest, { params }: Params) {
       maxAge: 60 * 60 * 24 * 7,
     });
     return response;
+  }
+
+  // Backstop for save-the-date mode, in case middleware ever lets this through.
+  if (isSaveTheDateMode() && !isDevBypassEnabled()) {
+    return NextResponse.redirect(new URL('/', origin));
   }
 
   // In local dev, invite tokens still work while events are closed.
