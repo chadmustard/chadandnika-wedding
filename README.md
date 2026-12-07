@@ -27,6 +27,12 @@ yarn dev
 
 Then open [http://localhost:3000/i/dev-chad](http://localhost:3000/i/dev-chad).
 
+## Save-the-date mode
+
+Set `SAVE_THE_DATE_MODE=true` (in `.env.local`, or in Vercel and redeploy) and every page shows the save-the-date landing page instead of the invite flow. The URL stays the same, and the rest of the site and its APIs are hidden. Only `/api/notify` stays open. Locally, the `wedding_dev_bypass` cookie (`/i/dev-bypass`) still shows the full site.
+
+The landing page asks for a name and mobile number and saves them in the `NotifySignup` table. Add each number as a tester on the wedding RCS agent (RBM allows 20 tester invites a day, 200 in total), then set `testerAddedAt`. Signing up again with the same number only updates the name.
+
 ## Guest list & timelines
 
 **The real guest list is never committed** (this repo is public). Keep it at `prisma/guests.csv`, which is gitignored. Copy [`prisma/guests.example.csv`](./prisma/guests.example.csv) to start. The seed reads `GUESTS_CSV` if set, then `prisma/guests.csv`, then falls back to the example.
