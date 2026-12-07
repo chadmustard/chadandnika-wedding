@@ -168,6 +168,8 @@
       .date-stage {
         justify-content: flex-start;
         transform: translateY(calc(50vh - 1.52 * clamp(4.6rem, 23vw, 7.2rem) - 52.4px));
+        /* svh = the screen height with browser toolbars showing, so "27" clears them. */
+        transform: translateY(calc(100svh - 50vh - 1.52 * clamp(4.6rem, 23vw, 7.2rem) - 52.4px));
       }
 
       .date-track {
