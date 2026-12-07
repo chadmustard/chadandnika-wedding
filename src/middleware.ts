@@ -16,7 +16,7 @@ const PUBLIC_PATHS = ['/i', '/gate', '/api/unlock'];
  */
 const SAVE_THE_DATE_PATHS = ['/_vercel/insights', '/_vercel/speed-insights'];
 /** Exact matches. `/save-the-date/x` is rewritten to the landing page instead. */
-const SAVE_THE_DATE_FILES = ['/save-the-date', '/robots.txt', '/favicon.svg', '/favicon.ico'];
+const SAVE_THE_DATE_FILES = ['/save-the-date', '/robots.txt', '/favicon.svg'];
 
 /** Static files in `public/` that the normal site serves without a session. */
 const PUBLIC_FILE = /\.(?:svg|png|jpg|jpeg|gif|webp|ico)$/i;

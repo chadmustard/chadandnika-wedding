@@ -13,7 +13,7 @@ Invite-only site for Chad & Veronika's engagement party and wedding. Next.js 14 
 
 Every PR or new feature comes with a **demo of the change running in the app**, so Chad can see what changed visually without reading code:
 
-1. Run the app locally (`docker compose up -d`, `yarn prisma:deploy:local`, `yarn prisma:seed:local`, `yarn dev`). Sign in as the right test guest (e.g. `/i/dev-chad`, or a guest invited to only one event). Save-the-date mode is on by default, so first visit `/i/dev-bypass` (or set `SAVE_THE_DATE_MODE=false` in `.env.local`) to reach anything besides the landing page.
+1. Run the app locally (`docker compose up -d`, `yarn prisma:deploy:local`, `yarn prisma:seed:local`, `yarn dev`). Sign in as the right test guest (e.g. `/i/dev-chad`, or a guest invited to only one event). Save-the-date mode is on by default, so first visit `/i/dev-bypass` (needs `ALLOW_DEV_BYPASS=true` in `.env.local`), or set `SAVE_THE_DATE_MODE=false` in `.env.local`, to reach anything besides the landing page.
 2. Walk through every screen the PR touches. Take screenshots, plus a short screen recording or GIF for animations. Show before and after when something existing changed.
 3. Cover the states that matter: each kind of guest (wedding only, engagement only, both), mobile and desktop widths, and light/dark themes if they exist.
 4. Send the screenshots to Chad and summarize them in the PR description under a **Demo** heading. Say what is visually different.
