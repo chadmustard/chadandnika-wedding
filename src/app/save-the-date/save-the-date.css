@@ -222,14 +222,14 @@ html body.antialiased {
   }
 
   /*
-   * Lift the kicker about halfway from where it would sit toward the top of
-   * the screen; the date stays where it is. Its natural top is half the empty
+   * Lift the kicker most of the way from where it would sit toward the top
+   * of the screen, onto the land above the coast; the date stays put. Its natural top is half the empty
    * height plus padding, which depends on the date size, hence the formula.
    */
   .kicker {
     width: 100%;
     text-align: center;
-    transform: translateY(calc(16px + 0.705 * clamp(4.6rem, 23vw, 7.2rem) - 25vh));
+    transform: translateY(calc(16px + 0.705 * clamp(4.6rem, 23vw, 7.2rem) - 31vh));
   }
 
   /*

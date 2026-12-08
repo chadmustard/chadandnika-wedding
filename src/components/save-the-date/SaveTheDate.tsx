@@ -114,9 +114,18 @@ export function SaveTheDate() {
       hue: Math.random() > 0.35 ? '240, 232, 212' : '214, 176, 102',
     }));
 
+    // The screen height with mobile browser toolbars showing (100svh), so the
+    // Cabo label clears them, the way the stacked date already does.
+    const svhProbe = document.createElement('div');
+    svhProbe.style.cssText =
+      'position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none';
+    stage.appendChild(svhProbe);
+    let visibleHeight = 0;
+
     function resizeCanvas() {
       width = window.innerWidth;
       height = window.innerHeight;
+      visibleHeight = Math.min(height, svhProbe.offsetHeight || height);
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = width * dpr;
       canvas.height = height * dpr;
@@ -269,12 +278,13 @@ export function SaveTheDate() {
      */
     function mapFrame(isPortrait: boolean): MapFrame {
       if (isPortrait) {
-        // Mobile portrait: zoom tightly onto the Baja Peninsula with Cabo anchored in lower-right
+        // Mobile portrait: zoom tightly onto the Baja Peninsula with Cabo anchored in lower-right,
+        // measured against the visible screen so the label clears the browser toolbar.
         const mobileScale = Math.max(width / 370, height / 680);
         const tilt = 0.06;
         return {
-          cx: width * 0.78,
-          cy: height * 0.77,
+          cx: width * 0.74,
+          cy: visibleHeight * 0.72,
           rot: tilt,
           scale: mobileScale,
           ox: CABO.x,
@@ -440,6 +450,7 @@ export function SaveTheDate() {
       stage.removeEventListener('pointerup', onScratchUp);
       stage.removeEventListener('pointercancel', onScratchUp);
       stage.removeEventListener('pointerleave', onScratchLeave);
+      svhProbe.remove();
     };
   }, []);
 
