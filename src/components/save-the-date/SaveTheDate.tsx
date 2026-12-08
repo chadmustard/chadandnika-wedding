@@ -24,7 +24,6 @@ const ENABLE_MOTION = true;
 
 /** Scratch-off tuning. */
 const MASK_SCALE = 0.25; // the scratch mask is kept at a quarter of CSS-pixel size
-const REVEAL_AT = 0.36; // once this share is scratched, the rest fades in
 const HINT_DELAY_MS = 2600; // hint swipe starts this long after load
 const HINT_SWIPE_MS = 1500;
 
@@ -93,9 +92,6 @@ export function SaveTheDate() {
     let interacted = false; // the guest has scratched (not just the hint)
     let pointerDown = false;
     let lastPoint: { x: number; y: number } | null = null;
-    let finish = 0; // 0..1 fade-in of the whole map once enough is scratched
-    let finishing = false;
-    let lastCoverageCheck = 0;
     let hintStart = -1;
     let hintDone = false;
     const loadedAt = performance.now();
@@ -149,9 +145,9 @@ export function SaveTheDate() {
       if (reducedMotion) render(0);
     }
 
-    /** Finger-sized brush, a little bigger on large screens. */
+    /** About a fingertip wide, a little bigger on large screens. */
     function brushRadius() {
-      return Math.max(38, Math.min(72, Math.min(width, height) * 0.085));
+      return Math.max(19, Math.min(36, Math.min(width, height) * 0.0425));
     }
 
     /** Scratch a stroke from `a` to `b` (CSS pixels) into the mask. */
@@ -173,27 +169,6 @@ export function SaveTheDate() {
       maskCtx.stroke();
       maskCtx.restore();
       scratched = true;
-    }
-
-    /** Share of the screen scratched so far (sampled from the mask). */
-    function coverage() {
-      const data = maskCtx.getImageData(0, 0, mask.width, mask.height).data;
-      let hit = 0;
-      let total = 0;
-      for (let i = 3; i < data.length; i += 4 * 3) {
-        total++;
-        if (data[i] > 128) hit++;
-      }
-      return total ? hit / total : 0;
-    }
-
-    function maybeFinish(now: number) {
-      if (finishing || now - lastCoverageCheck < 200) return;
-      lastCoverageCheck = now;
-      if (coverage() >= REVEAL_AT) {
-        finishing = true;
-        stage.classList.add('is-revealed');
-      }
     }
 
     function dismissHint() {
@@ -218,7 +193,6 @@ export function SaveTheDate() {
       lastPoint = p;
       dismissHint();
       stage.classList.add('is-scratching');
-      maybeFinish(performance.now());
       if (reducedMotion) render(0);
     }
 
@@ -231,8 +205,6 @@ export function SaveTheDate() {
     function onScratchUp() {
       pointerDown = false;
       lastPoint = null;
-      lastCoverageCheck = 0;
-      maybeFinish(performance.now());
       if (reducedMotion) render(0);
     }
 
@@ -335,26 +307,17 @@ export function SaveTheDate() {
 
     /** Paint the map, cut to what has been scratched, onto the page. */
     function drawReveal(frameInfo: MapFrame) {
-      if (!scratched && finish <= 0) return;
+      if (!scratched) return;
       revealCtx.save();
       revealCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       revealCtx.globalCompositeOperation = 'source-over';
       revealCtx.clearRect(0, 0, width, height);
       drawRevealMap(revealCtx, width, height, frameInfo, fonts);
-      if (finish < 1) {
-        // Keep the scratched areas, plus a uniform fade-in once finishing.
-        revealCtx.setTransform(1, 0, 0, 1, 0, 0);
-        revealCtx.globalCompositeOperation = 'destination-in';
-        if (finish > 0) {
-          const tmp = maskCtx.globalCompositeOperation;
-          maskCtx.globalCompositeOperation = 'source-over';
-          maskCtx.fillStyle = `rgba(0, 0, 0, ${finish.toFixed(3)})`;
-          maskCtx.fillRect(0, 0, mask.width, mask.height);
-          maskCtx.globalCompositeOperation = tmp;
-        }
-        revealCtx.imageSmoothingEnabled = true;
-        revealCtx.drawImage(mask, 0, 0, reveal.width, reveal.height);
-      }
+      // Keep only the scratched areas: guests uncover the whole map by hand.
+      revealCtx.setTransform(1, 0, 0, 1, 0, 0);
+      revealCtx.globalCompositeOperation = 'destination-in';
+      revealCtx.imageSmoothingEnabled = true;
+      revealCtx.drawImage(mask, 0, 0, reveal.width, reveal.height);
       revealCtx.restore();
       ctx.drawImage(reveal, 0, 0, width, height);
     }
@@ -402,9 +365,6 @@ export function SaveTheDate() {
       ctx.clearRect(0, 0, width, height);
 
       if (!reducedMotion) runHint(now);
-      if (finishing && finish < 1) {
-        finish = reducedMotion ? 1 : Math.min(1, finish + 0.025);
-      }
 
       const portraitNow = width < height;
       const dX = reducedMotion

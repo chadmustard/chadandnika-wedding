@@ -128,7 +128,7 @@ The text layout switches on that media query. The canvas switches its framing wh
 Guests can scratch the dark page away to see where the dots and lines are: a painted map of Baja California under the coastline.
 
 - **What's underneath**: night-blue ocean (`#0A2433` → `#0E3446`) with lighter teal shallows along the coast, muted sage-to-sand land (`#3C4A33` → `#6B6040`) and one label: **CABO SAN LUCAS** / *Baja California Sur* beside the beacon. All drawn on the canvas in the coastline's coordinates (`revealMap.ts`), so it moves with the outline and needs no image files.
-- **Scratching**: finger or pen while pressed; a mouse just by moving over the page (only on devices with a real mouse). The brush is finger-sized (`38–72px` radius). Once about **36%** of the screen is scratched, the rest of the map fades in on its own.
+- **Scratching**: finger or pen while pressed; a mouse just by moving over the page (only on devices with a real mouse). The brush is about a fingertip wide (`19–36px` radius). Nothing fades in on its own: guests uncover the whole map by scratching.
 - **Legibility**: the coastline, beacon and lettering stay on top. Once the hint plays or the guest scratches, "Save the Date" and the date get a soft dark text shadow.
 - **Hint**: about **2.6s** after load, a cream outline hand swipes across the upper coast (`30%` down on mobile, `22%` on desktop), scratching a strip of sea and land, and *Scratch to reveal* (Spectral italic) appears under it, breathing softly until the guest scratches. With reduced motion, the strip and caption appear without the swipe.
 - **Touch**: the stage sets `touch-action: none` and disables text selection, so dragging scratches instead of scrolling.
