@@ -148,6 +148,7 @@ Guests can scratch the dark page away to see where the dots and lines are: a pai
 
 - **Minimal RCS Monogram**: `C & V` in **Parisienne** centered on a dark midnight navy (`#071422`) or matching Royal Blue ground.
 - **Recommended Export Specs**: `1024 × 1024 px` square PNG/SVG with centered circular safe-zone padding so carrier messaging apps crop cleanly to a circle.
+- **Link Preview (iMessage, Open Graph)**: Title is just `Save the Date`, description `Chad & Veronika`. Never put the date or the place in a preview: guests open the page to find out. The share image is `public/og-save-the-date.png` (1200 × 630): `Save the Date` kicker in Spectral, a thin gold rule, and `Chad & Veronika` in Parisienne on the obsidian ground. No date, no map, no beacon. It is the one public image the save-the-date middleware lets through.
 
 ---
 

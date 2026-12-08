@@ -15,8 +15,16 @@ const PUBLIC_PATHS = ['/i', '/gate', '/api/unlock'];
  * the rest of `/_vercel` (e.g. its image service) stays blocked.
  */
 const SAVE_THE_DATE_PATHS = ['/_vercel/insights', '/_vercel/speed-insights'];
-/** Exact matches. `/save-the-date/x` is rewritten to the landing page instead. */
-const SAVE_THE_DATE_FILES = ['/save-the-date', '/robots.txt', '/favicon.svg'];
+/**
+ * Exact matches. `/save-the-date/x` is rewritten to the landing page instead.
+ * `/og-save-the-date.png` is the link-preview card (no date, no map).
+ */
+const SAVE_THE_DATE_FILES = [
+  '/save-the-date',
+  '/robots.txt',
+  '/favicon.svg',
+  '/og-save-the-date.png',
+];
 
 /** Static files in `public/` that the normal site serves without a session. */
 const PUBLIC_FILE = /\.(?:svg|png|jpg|jpeg|gif|webp|ico)$/i;

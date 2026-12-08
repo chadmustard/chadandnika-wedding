@@ -24,13 +24,31 @@ const spectral = Spectral({
 
 export const dynamic = 'force-dynamic';
 
+// Link previews (iMessage etc.) must not give the date or the place away:
+// guests open the page to find out. The share image is a fixed card with no
+// date and no map, so a preview never shows a page snapshot mid-reveal.
 export const metadata: Metadata = {
-  title: { absolute: 'Save the Date — 11 · 11 · 27' },
-  description: 'Chad & Veronika · Cabo San Lucas, Mexico · November 11, 2027',
+  metadataBase: new URL('https://chadandveronika.wedding'),
+  title: { absolute: 'Save the Date' },
+  description: 'Chad & Veronika',
   openGraph: {
-    title: 'Save the Date — 11 · 11 · 27',
-    description: 'Chad & Veronika · Cabo San Lucas, Mexico',
+    title: 'Save the Date',
+    description: 'Chad & Veronika',
     type: 'website',
+    images: [
+      {
+        url: '/og-save-the-date.png',
+        width: 1200,
+        height: 630,
+        alt: 'Save the Date — Chad & Veronika',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Save the Date',
+    description: 'Chad & Veronika',
+    images: ['/og-save-the-date.png'],
   },
 };
 
