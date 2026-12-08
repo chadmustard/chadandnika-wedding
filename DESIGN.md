@@ -131,6 +131,7 @@ Guests can scratch the dark page away to see where the dots and lines are: a pai
 - **Scratching**: finger or pen while pressed; a mouse just by moving over the page (only on devices with a real mouse). The brush is about a fingertip wide (`19–36px` radius). Nothing fades in on its own: guests uncover the whole map by scratching.
 - **Legibility**: the coastline, beacon and lettering stay on top. Once the hint plays or the guest scratches, "Save the Date" and the date get a soft dark text shadow.
 - **Hint**: about **2.6s** after load, a cream outline hand swipes across the upper coast (`30%` down on mobile, `22%` on desktop), scratching a strip of sea and land, and *Scratch to reveal* (Spectral italic) appears under it, breathing softly until the guest scratches. With reduced motion, the strip and caption appear without the swipe.
+- **Canvas sizing**: the canvas is sized to the stage's own box (`100vh`), not `window.innerHeight`. On iPhone Chrome, `100vh` is taller than `innerHeight`, and a window-sized canvas gets stretched, so the hint strip, scratches and Cabo land below the page's own elements.
 - **Touch**: the stage sets `touch-action: none` and disables text selection, so dragging scratches instead of scrolling.
 
 ---
