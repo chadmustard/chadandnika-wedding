@@ -362,7 +362,7 @@
       // ---- The hidden map (src/components/save-the-date/revealMap.ts) ----
       /**
        * The hidden map under the save-the-date scratch-off: ocean, land, and labels
-       * for Baja California and Cabo San Lucas. Drawn on the canvas (no image
+       * for the Pacific and Cabo San Lucas. Drawn on the canvas (no image
        * files), in the same coordinate space as the coastline so it lines up with
        * the animated outline. Copied into docs/design/save-the-date-11-11-27.html
        * from src/components/save-the-date/revealMap.ts; keep the two in step.
@@ -526,16 +526,7 @@
         // Labels, in screen space so they stay crisp and upright-ish.
         const px = (n) => Math.round(n);
         const zoom = f.portrait ? Math.min(1.25, width / 390) : Math.min(1.25, Math.max(0.8, width / 1280));
-        const along = Math.atan2(CABO.y - 99, CABO.x - 150) + f.rot; // peninsula axis on screen
         const oceanColor = 'rgba(176, 222, 226, 0.78)';
-        const gold = 'rgba(222, 190, 122, 0.95)';
-
-        const bajaAt = project(f, f.portrait ? { x: 262, y: 300 } : { x: 150, y: 200 });
-        label(ctx, 'Baja California', bajaAt, {
-          font: `400 ${px((f.portrait ? 30 : 30) * zoom)}px ${fonts.display}`,
-          color: gold,
-          angle: along,
-        });
 
         // Portrait: the open sea below Cabo, clear of the stacked date.
         const pacificAt = f.portrait
@@ -549,14 +540,6 @@
           color: oceanColor,
           spacing: 5 * zoom,
           angle: f.portrait ? 0 : f.rot,
-        });
-
-        const cortezAt = project(f, f.portrait ? { x: 318, y: 300 } : { x: 238, y: 172 });
-        label(ctx, 'Sea of Cortez', cortezAt, {
-          font: `italic 300 ${px((f.portrait ? 13 : 12) * zoom)}px ${fonts.body}`,
-          color: oceanColor,
-          spacing: 1.5 * zoom,
-          angle: along,
         });
 
         if (!f.portrait) {
