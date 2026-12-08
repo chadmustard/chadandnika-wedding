@@ -40,6 +40,11 @@
       align-items: center;
       justify-content: center;
       background-color: #0C0D10;
+      /* The page is a scratch card: drags scratch instead of scrolling or selecting. */
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
     }
 
     canvas#coastline-canvas {
@@ -139,6 +144,89 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* Once the map shows through, a soft shadow keeps the lettering legible. */
+    .kicker,
+    .date-track {
+      transition: text-shadow 1.2s ease;
+    }
+
+    .stage.show-hint .kicker,
+    .stage.is-scratching .kicker {
+      text-shadow: 0 1px 10px rgba(5, 8, 10, 0.85);
+    }
+
+    .stage.show-hint .date-track,
+    .stage.is-scratching .date-track {
+      text-shadow: 0 2px 24px rgba(5, 8, 10, 0.7), 0 1px 4px rgba(5, 8, 10, 0.5);
+    }
+
+    /* Scratch-off hint: a finger swipes across, then a caption lingers. */
+    .scratch-finger {
+      position: absolute;
+      left: -22px;
+      top: -8px;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+      transform-origin: 22px 8px;
+      filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.6));
+    }
+
+    .scratch-finger path {
+      fill: rgba(12, 13, 16, 0.55);
+      stroke: rgba(247, 241, 228, 0.92);
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .scratch-finger-tap {
+      fill: rgba(247, 241, 228, 0.18);
+      stroke: rgba(212, 179, 112, 0.7);
+      stroke-width: 1;
+    }
+
+    .scratch-caption {
+      position: absolute;
+      z-index: 20;
+      white-space: nowrap;
+      text-align: center;
+      translate: -50% 0;
+      pointer-events: none;
+      font-family: var(--body-font);
+      font-style: italic;
+      font-weight: 300;
+      font-size: clamp(0.85rem, 1.2vw, 1rem);
+      letter-spacing: 0.22em;
+      color: rgba(228, 214, 184, 0.82);
+      text-shadow: 0 1px 8px rgba(5, 8, 10, 0.9);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    .stage.show-hint .scratch-caption {
+      opacity: 1;
+      transform: translateY(0);
+      animation: captionBreathe 3.2s ease-in-out 1.2s infinite;
+    }
+
+    .stage.has-scratched .scratch-caption {
+      opacity: 0;
+      animation: none;
+      transition-duration: 0.5s;
+    }
+
+    @keyframes captionBreathe {
+      0%,
+      100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.55;
+      }
+    }
+
     @keyframes riseIn {
       from {
         opacity: 0;
@@ -196,12 +284,25 @@
       .centerpiece {
         animation: none;
       }
+
+      .stage.show-hint .scratch-caption {
+        animation: none;
+        transition: none;
+      }
     }
   </style>
 </head>
 <body>
   <main class="stage" aria-label="Save the date for 11 11 27">
     <canvas id="coastline-canvas"></canvas>
+
+    <div class="scratch-finger" aria-hidden="true">
+      <svg viewBox="0 0 48 64" width="48" height="64">
+        <circle class="scratch-finger-tap" cx="22" cy="8" r="9" />
+        <path d="M18 36V10a4 4 0 0 1 8 0v17M26 27v-3a4 4 0 0 1 8 0v4M34 28v-1a4 4 0 0 1 8 0v13c0 10-6 18-14 18h-3c-6 0-9-3-12-8L5 37.5a3.6 3.6 0 0 1 6-4l7 7" />
+      </svg>
+    </div>
+    <p class="scratch-caption" aria-hidden="true">Scratch to reveal</p>
     
 
     <section class="centerpiece">
@@ -240,9 +341,6 @@
       }
       fitDateTrack();
 
-      const canvas = document.getElementById('coastline-canvas');
-      const ctx = canvas.getContext('2d');
-
       const BAJA = [{"x":130.48,"y":99.18},{"x":137.94,"y":112.1},{"x":146.01,"y":123.32},{"x":142.91,"y":126.72},{"x":155.95,"y":147.12},{"x":165.27,"y":167.52},{"x":170.86,"y":186.9},{"x":183.29,"y":200.5},{"x":197.88,"y":215.8},{"x":212.48,"y":231.1},{"x":223.66,"y":251.5},{"x":210.31,"y":260.68},{"x":193.85,"y":258.3},{"x":200.06,"y":269.52},{"x":217.45,"y":282.1},{"x":241.37,"y":296.72},{"x":256.9,"y":312.7},{"x":274.6,"y":327.32},{"x":283.92,"y":346.7},{"x":285.78,"y":368.12},{"x":298.21,"y":379},{"x":315.91,"y":390.9},{"x":334.55,"y":402.12},{"x":344.8,"y":408.24},{"x":350.08,"y":419.12},{"x":354.43,"y":427.28},{"x":361.57,"y":421.16},{"x":369.65,"y":408.58},{"x":361.57,"y":395.32},{"x":354.12,"y":385.12},{"x":342,"y":383.76},{"x":331.44,"y":372.88},{"x":328.34,"y":356.9},{"x":319.02,"y":338.88},{"x":309.7,"y":320.86},{"x":303.49,"y":304.88},{"x":295.1,"y":293.32},{"x":284.85,"y":282.1},{"x":280.82,"y":274.96},{"x":268.39,"y":258.3},{"x":254.72,"y":238.92},{"x":241.06,"y":220.9},{"x":228.94,"y":203.9},{"x":215.59,"y":180.1},{"x":205.03,"y":160.72},{"x":201.3,"y":150.52},{"x":200.06,"y":133.52},{"x":201.92,"y":123.32}];
       const PACIFIC_NORTH = [{"x":130.48,"y":99.18},{"x":125.83,"y":88.3},{"x":87.93,"y":48.86},{"x":26.43,"y":33.9},{"x":-17.98,"y":-39.88},{"x":-36.93,"y":-79.32},{"x":-77.62,"y":-136.1},{"x":-95.94,"y":-169.76},{"x":-90.04,"y":-224.5},{"x":-85.07,"y":-312.22},{"x":-81.97,"y":-366.28},{"x":-105.57,"y":-439.72},{"x":-163.96,"y":-476.1},{"x":-221.42,"y":-523.7},{"x":-316.16,"y":-603.6},{"x":-435.74,"y":-734.5},{"x":-586.38,"y":-822.9},{"x":-872.13,"y":-833.1},{"x":-1139.25,"y":-712.4}];
       const MAINLAND = [{"x":201.92,"y":123.32},{"x":207.2,"y":124.68},{"x":225.84,"y":132.5},{"x":241.68,"y":140.32},{"x":260,"y":157.32},{"x":268.39,"y":183.5},{"x":281.75,"y":210.7},{"x":295.1,"y":228.72},{"x":314.36,"y":247.08},{"x":323.68,"y":255.92},{"x":337.65,"y":271.9},{"x":353.19,"y":288.9},{"x":369.65,"y":312.7},{"x":381.14,"y":334.8},{"x":399.77,"y":351.12},{"x":416.24,"y":370.5},{"x":437.05,"y":390.9},{"x":462.83,"y":416.4},{"x":481.46,"y":441.9},{"x":492.95,"y":463.32},{"x":498.24,"y":474.88},{"x":496.06,"y":493.92},{"x":499.17,"y":503.1},{"x":485.19,"y":511.26},{"x":496.99,"y":530.3},{"x":515.63,"y":548.32},{"x":528.67,"y":557.5},{"x":556.01,"y":578.92},{"x":592.35,"y":594.9},{"x":614.09,"y":605.44},{"x":642.04,"y":619.72},{"x":665.34,"y":632.3},{"x":697.95,"y":645.9},{"x":729.01,"y":659.5},{"x":753.24,"y":665.96},{"x":781.81,"y":669.7},{"x":811.32,"y":656.1},{"x":840.83,"y":660.52},{"x":868.78,"y":679.9},{"x":902.95,"y":711.18}];
@@ -254,7 +352,280 @@
       const OUTER_ALPHA = 0.25;
       const SPEED = 1;
       const ENABLE_MOTION = true;
-      const reducedMotion = !ENABLE_MOTION || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /** Scratch-off tuning. */
+      const MASK_SCALE = 0.25; // the scratch mask is kept at a quarter of CSS-pixel size
+      const REVEAL_AT = 0.36; // once this share is scratched, the rest fades in
+      const HINT_DELAY_MS = 2600; // hint swipe starts this long after load
+      const HINT_SWIPE_MS = 1500;
+
+      // ---- The hidden map (src/components/save-the-date/revealMap.ts) ----
+      /**
+       * The hidden map under the save-the-date scratch-off: ocean, land, and labels
+       * for Baja California and Cabo San Lucas. Drawn on the canvas (no image
+       * files), in the same coordinate space as the coastline so it lines up with
+       * the animated outline. Copied into docs/design/save-the-date-11-11-27.html
+       * from src/components/save-the-date/revealMap.ts; keep the two in step.
+       */
+
+      /**
+       * One closed shape for the land: up the Pacific coast from Alaska, around the
+       * Baja Peninsula, down the Mexican mainland and round the Gulf and Atlantic
+       * coasts, then closed far to the north, off screen.
+       */
+      const LAND = [
+        { x: PACIFIC_NORTH[PACIFIC_NORTH.length - 1].x, y: -3000 },
+        ...PACIFIC_NORTH.slice().reverse(),
+        ...BAJA.slice(1),
+        ...MAINLAND.slice(1),
+        ...EAST_NA.slice(1),
+        { x: EAST_NA[EAST_NA.length - 1].x, y: -3000 },
+      ];
+
+      /** Where the page places the map: screen centre, rotation, zoom, map origin. */
+
+
+
+
+
+
+
+
+
+
+      function applyFrame(ctx, f) {
+        ctx.translate(f.cx, f.cy);
+        ctx.rotate(f.rot);
+        ctx.scale(f.scale, f.scale);
+        ctx.translate(-f.ox, -f.oy);
+      }
+
+      /** Map point -> screen point (CSS pixels). */
+      function project(f, p) {
+        const x = (p.x - f.ox) * f.scale;
+        const y = (p.y - f.oy) * f.scale;
+        const c = Math.cos(f.rot);
+        const s = Math.sin(f.rot);
+        return { x: f.cx + x * c - y * s, y: f.cy + x * s + y * c };
+      }
+
+      function smoothPath(ctx, pts, close) {
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length - 1; i++) {
+          const xc = (pts[i].x + pts[i + 1].x) * 0.5;
+          const yc = (pts[i].y + pts[i + 1].y) * 0.5;
+          ctx.quadraticCurveTo(pts[i].x, pts[i].y, xc, yc);
+        }
+        const last = pts[pts.length - 1];
+        ctx.lineTo(last.x, last.y);
+        if (close) ctx.closePath();
+      }
+
+      function label(
+        ctx,
+        text,
+        at,
+        opts
+
+
+
+
+
+      ,
+      ) {
+        ctx.save();
+        ctx.translate(at.x, at.y);
+        ctx.rotate(opts.angle ?? 0);
+        ctx.font = opts.font;
+        ctx.textAlign = opts.align ?? 'center';
+        ctx.textBaseline = 'middle';
+        if (opts.spacing) {
+          // Canvas letterSpacing is not everywhere yet; space the letters by hand.
+          const chars = Array.from(text);
+          const widths = chars.map((ch) => ctx.measureText(ch).width);
+          const total = widths.reduce((a, b) => a + b, 0) + opts.spacing * (chars.length - 1);
+          let x = opts.align === 'right' ? -total : opts.align === 'left' ? 0 : -total / 2;
+          ctx.textAlign = 'left';
+          ctx.shadowColor = 'rgba(4, 10, 14, 0.75)';
+          ctx.shadowBlur = 6;
+          ctx.fillStyle = opts.color;
+          chars.forEach((ch, i) => {
+            ctx.fillText(ch, x, 0);
+            x += widths[i] + opts.spacing;
+          });
+        } else {
+          ctx.shadowColor = 'rgba(4, 10, 14, 0.75)';
+          ctx.shadowBlur = 6;
+          ctx.fillStyle = opts.color;
+          ctx.fillText(text, 0, 0);
+        }
+        ctx.restore();
+      }
+
+      /**
+       * Paint the whole map (ocean, shallows, land, ridge, labels) for this frame.
+       * `fonts` are CSS font-family lists for the display script and body serif.
+       */
+      function drawRevealMap(
+        ctx,
+        width,
+        height,
+        f,
+        fonts,
+      ) {
+        // Ocean: deep night-blue, a touch lighter toward the coast.
+        const sea = ctx.createLinearGradient(0, 0, width, height);
+        sea.addColorStop(0, '#0a2433');
+        sea.addColorStop(0.55, '#0e3446');
+        sea.addColorStop(1, '#0b2a39');
+        ctx.fillStyle = sea;
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.save();
+        applyFrame(ctx, f);
+
+        // Shallows: soft bands of lighter water hugging the coast.
+        smoothPath(ctx, LAND, true);
+        ctx.lineJoin = 'round';
+        for (const [w, a] of [
+          [70, 0.05],
+          [44, 0.07],
+          [24, 0.09],
+          [10, 0.12],
+        ]) {
+          ctx.lineWidth = w;
+          ctx.strokeStyle = `rgba(92, 176, 186, ${a})`;
+          ctx.stroke();
+        }
+
+        // Land: muted desert sage, warmer and sandier toward the cape.
+        const land = ctx.createLinearGradient(100, 60, 420, 470);
+        land.addColorStop(0, '#3c4a33');
+        land.addColorStop(0.6, '#4a5537');
+        land.addColorStop(1, '#6b6040');
+        ctx.fillStyle = land;
+        smoothPath(ctx, LAND, true);
+        ctx.fill();
+
+        // Sierra spine down the peninsula and mainland: a faint darker ridge.
+        ctx.save();
+        ctx.clip();
+        smoothPath(ctx, RIDGE, false);
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 22;
+        ctx.strokeStyle = 'rgba(30, 38, 26, 0.35)';
+        ctx.stroke();
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = 'rgba(28, 34, 24, 0.35)';
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
+
+        // Labels, in screen space so they stay crisp and upright-ish.
+        const px = (n) => Math.round(n);
+        const zoom = f.portrait ? Math.min(1.25, width / 390) : Math.min(1.25, Math.max(0.8, width / 1280));
+        const along = Math.atan2(CABO.y - 99, CABO.x - 150) + f.rot; // peninsula axis on screen
+        const oceanColor = 'rgba(176, 222, 226, 0.78)';
+        const gold = 'rgba(222, 190, 122, 0.95)';
+
+        const bajaAt = project(f, f.portrait ? { x: 262, y: 300 } : { x: 150, y: 200 });
+        label(ctx, 'Baja California', bajaAt, {
+          font: `400 ${px((f.portrait ? 30 : 30) * zoom)}px ${fonts.display}`,
+          color: gold,
+          angle: along,
+        });
+
+        // Portrait: the open sea below Cabo, clear of the stacked date.
+        const pacificAt = f.portrait
+          ? (() => {
+              const c = project(f, CABO);
+              return { x: c.x - 40, y: c.y + 104 * zoom };
+            })()
+          : project(f, { x: 70, y: 330 });
+        label(ctx, 'PACIFIC OCEAN', pacificAt, {
+          font: `italic 300 ${px(13 * zoom)}px ${fonts.body}`,
+          color: oceanColor,
+          spacing: 5 * zoom,
+          angle: f.portrait ? 0 : f.rot,
+        });
+
+        const cortezAt = project(f, f.portrait ? { x: 318, y: 300 } : { x: 238, y: 172 });
+        label(ctx, 'Sea of Cortez', cortezAt, {
+          font: `italic 300 ${px((f.portrait ? 13 : 12) * zoom)}px ${fonts.body}`,
+          color: oceanColor,
+          spacing: 1.5 * zoom,
+          angle: along,
+        });
+
+        if (!f.portrait) {
+          const mexicoAt = project(f, { x: 560, y: 470 });
+          label(ctx, 'MÉXICO', mexicoAt, {
+            font: `400 ${px(14 * zoom)}px ${fonts.body}`,
+            color: 'rgba(232, 220, 190, 0.55)',
+            spacing: 9 * zoom,
+            angle: f.rot,
+          });
+        }
+
+        // Cabo San Lucas, just off the beacon.
+        const cabo = project(f, CABO);
+        const dx = f.portrait ? -14 : 22;
+        const dy = f.portrait ? 40 : 30;
+        label(ctx, 'CABO SAN LUCAS', { x: cabo.x + dx, y: cabo.y + dy }, {
+          font: `500 ${px(12.5 * zoom)}px ${fonts.body}`,
+          color: 'rgba(247, 241, 228, 0.95)',
+          spacing: 3.2 * zoom,
+          align: f.portrait ? 'center' : 'left',
+        });
+        label(ctx, 'Baja California Sur', { x: cabo.x + dx, y: cabo.y + dy + 17 * zoom }, {
+          font: `italic 300 ${px(12 * zoom)}px ${fonts.body}`,
+          color: 'rgba(228, 214, 184, 0.72)',
+          spacing: 0.6 * zoom,
+          align: f.portrait ? 'center' : 'left',
+        });
+      }
+
+      // ---- Coastline canvas and scratch-off (SaveTheDate.tsx) ----
+      (function () {
+
+      const canvasEl = document.getElementById('coastline-canvas');
+      const context = canvasEl?.getContext('2d');
+      const stageEl = document.querySelector('.stage');
+      const finger = document.querySelector('.scratch-finger');
+      const caption = document.querySelector('.scratch-caption');
+    
+      const canvas = canvasEl;
+      const ctx = context;
+      const stage = stageEl;
+      const fingerEl = finger;
+      const captionEl = caption;
+
+      // Scratch-off: `mask` records where the guest has scratched (screen space,
+      // low resolution); the map is painted on `reveal` and cut to the mask.
+      const mask = document.createElement('canvas');
+      const maskCtx = mask.getContext('2d', { willReadFrequently: true });
+      const reveal = document.createElement('canvas');
+      const revealCtx = reveal.getContext('2d');
+      const styles = getComputedStyle(stage);
+      const fonts = {
+        display: styles.getPropertyValue('--display-font').trim() || 'Parisienne, Georgia, cursive',
+        body: styles.getPropertyValue('--body-font').trim() || 'Spectral, Georgia, serif',
+      };
+      let scratched = false; // anything on the mask yet
+      let interacted = false; // the guest has scratched (not just the hint)
+      let pointerDown = false;
+      let lastPoint = null;
+      let finish = 0; // 0..1 fade-in of the whole map once enough is scratched
+      let finishing = false;
+      let lastCoverageCheck = 0;
+      let hintStart = -1;
+      let hintDone = false;
+      const loadedAt = performance.now();
+
+      const reducedMotion =
+        !ENABLE_MOTION || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       let width = 0;
       let height = 0;
@@ -263,6 +634,7 @@
       let mouseY = 0;
       let targetX = 0;
       let targetY = 0;
+      let frame = 0;
 
       const particles = Array.from({ length: 48 }, () => ({
         x: Math.random(),
@@ -271,7 +643,7 @@
         vy: -0.00004 - Math.random() * 0.00009,
         vx: (Math.random() - 0.5) * 0.00005,
         alpha: 0.1 + Math.random() * 0.34,
-        hue: Math.random() > 0.35 ? '240, 232, 212' : '214, 176, 102'
+        hue: Math.random() > 0.35 ? '240, 232, 212' : '214, 176, 102',
       }));
 
       function resizeCanvas() {
@@ -281,15 +653,234 @@
         canvas.width = width * dpr;
         canvas.height = height * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        reveal.width = width * dpr;
+        reveal.height = height * dpr;
+        revealCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Keep what was already scratched, stretched to the new size.
+        const old = scratched && mask.width > 0 ? maskCtx.getImageData(0, 0, mask.width, mask.height) : null;
+        const oldW = mask.width;
+        const oldH = mask.height;
+        mask.width = Math.max(1, Math.ceil(width * MASK_SCALE));
+        mask.height = Math.max(1, Math.ceil(height * MASK_SCALE));
+        if (old) {
+          const tmp = document.createElement('canvas');
+          tmp.width = oldW;
+          tmp.height = oldH;
+          tmp.getContext('2d').putImageData(old, 0, 0);
+          maskCtx.drawImage(tmp, 0, 0, mask.width, mask.height);
+        }
         if (reducedMotion) render(0);
+      }
+
+      /** Finger-sized brush, a little bigger on large screens. */
+      function brushRadius() {
+        return Math.max(38, Math.min(72, Math.min(width, height) * 0.085));
+      }
+
+      /** Scratch a stroke from `a` to `b` (CSS pixels) into the mask. */
+      function scratch(a, b) {
+        const r = brushRadius() * MASK_SCALE;
+        maskCtx.save();
+        maskCtx.scale(MASK_SCALE, MASK_SCALE);
+        maskCtx.lineCap = 'round';
+        maskCtx.lineJoin = 'round';
+        maskCtx.strokeStyle = '#000';
+        maskCtx.fillStyle = '#000';
+        // A soft edge, like a scratched-off coating.
+        maskCtx.shadowColor = '#000';
+        maskCtx.shadowBlur = r * 0.35;
+        maskCtx.lineWidth = ((r * 2) / MASK_SCALE) * 0.9;
+        maskCtx.beginPath();
+        maskCtx.moveTo(a.x, a.y);
+        maskCtx.lineTo(b.x + 0.01, b.y);
+        maskCtx.stroke();
+        maskCtx.restore();
+        scratched = true;
+      }
+
+      /** Share of the screen scratched so far (sampled from the mask). */
+      function coverage() {
+        const data = maskCtx.getImageData(0, 0, mask.width, mask.height).data;
+        let hit = 0;
+        let total = 0;
+        for (let i = 3; i < data.length; i += 4 * 3) {
+          total++;
+          if (data[i] > 128) hit++;
+        }
+        return total ? hit / total : 0;
+      }
+
+      function maybeFinish(now) {
+        if (finishing || now - lastCoverageCheck < 200) return;
+        lastCoverageCheck = now;
+        if (coverage() >= REVEAL_AT) {
+          finishing = true;
+          stage.classList.add('is-revealed');
+        }
+      }
+
+      function dismissHint() {
+        if (!interacted) {
+          interacted = true;
+          stage.classList.add('has-scratched');
+        }
+      }
+
+      function onPointerMove(e) {
+        targetX = (e.clientX / width - 0.5) * 26;
+        targetY = (e.clientY / height - 0.5) * 18;
+      }
+
+      // A mouse scratches just by moving over the page (only where the device
+      // really has one); touch and pen scratch while pressed.
+      const hoverScratch = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      function onScratchMove(e) {
+        if (!pointerDown && !(hoverScratch && e.pointerType === 'mouse')) return;
+        const p = { x: e.clientX, y: e.clientY };
+        scratch(lastPoint ?? p, p);
+        lastPoint = p;
+        dismissHint();
+        stage.classList.add('is-scratching');
+        maybeFinish(performance.now());
+        if (reducedMotion) render(0);
+      }
+
+      function onScratchDown(e) {
+        pointerDown = true;
+        lastPoint = null;
+        onScratchMove(e);
+      }
+
+      function onScratchUp() {
+        pointerDown = false;
+        lastPoint = null;
+        lastCoverageCheck = 0;
+        maybeFinish(performance.now());
+        if (reducedMotion) render(0);
+      }
+
+      function onScratchLeave(e) {
+        if (e.pointerType === 'mouse') lastPoint = null;
       }
 
       window.addEventListener('resize', resizeCanvas);
       if (!reducedMotion) {
-        window.addEventListener('pointermove', (e) => {
-          targetX = (e.clientX / width - 0.5) * 26;
-          targetY = (e.clientY / height - 0.5) * 18;
-        });
+        window.addEventListener('pointermove', onPointerMove);
+      }
+      stage.addEventListener('pointerdown', onScratchDown);
+      stage.addEventListener('pointermove', onScratchMove);
+      stage.addEventListener('pointerup', onScratchUp);
+      stage.addEventListener('pointercancel', onScratchUp);
+      stage.addEventListener('pointerleave', onScratchLeave);
+
+      /**
+       * The hint: a finger glides across the upper part of the screen and
+       * scratches a strip, then "Scratch to reveal" stays until the guest tries.
+       */
+      function hintPath(k) {
+        // Across the upper coast, so the swipe uncovers both sea and land.
+        const portrait = width < height;
+        const y = height * (portrait ? 0.3 : 0.22);
+        const x0 = width * (portrait ? 0.14 : 0.05);
+        const x1 = width * (portrait ? 0.78 : 0.38);
+        const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        return { x: x0 + (x1 - x0) * e, y: y + Math.sin(e * Math.PI) * -height * 0.018 };
+      }
+
+      function placeCaption() {
+        const p = hintPath(0.5);
+        captionEl.style.top = `${Math.round(p.y + brushRadius() + 14)}px`;
+        captionEl.style.left = `${Math.round(p.x)}px`;
+      }
+
+      function runHint(now) {
+        if (hintDone) return;
+        if (interacted) {
+          hintDone = true;
+          fingerEl.style.opacity = '0';
+          return;
+        }
+        if (hintStart < 0) {
+          if (now - loadedAt < HINT_DELAY_MS) return;
+          hintStart = now;
+          placeCaption();
+          stage.classList.add('show-hint');
+        }
+        const k = (now - hintStart) / HINT_SWIPE_MS;
+        // 0..0.25 fade in at the start, then swipe, then lift away.
+        const lead = 0.28;
+        const swipe = Math.min(1, Math.max(0, (k - lead) / (1 - lead)));
+        const p = hintPath(swipe);
+        const fadeIn = Math.min(1, k / lead);
+        const fadeOut = k > 1 ? Math.max(0, 1 - (k - 1) / 0.3) : 1;
+        fingerEl.style.opacity = String(Math.min(fadeIn, fadeOut));
+        const press = swipe > 0 && k <= 1 ? 0.9 : 1;
+        fingerEl.style.transform = `translate(${p.x}px, ${p.y}px) scale(${press})`;
+        if (swipe > 0 && k <= 1.02) {
+          const prev = hintPath(Math.max(0, swipe - 0.04));
+          scratch(prev, p);
+        }
+        if (k > 1.3) {
+          hintDone = true;
+          fingerEl.style.opacity = '0';
+        }
+      }
+
+      /** Where the map sits this frame (same framing as the coastline). */
+      function mapFrame(t, isPortrait, driftX, driftY) {
+        if (isPortrait) {
+          // Mobile portrait: zoom tightly onto the Baja Peninsula with Cabo anchored in lower-right
+          const mobileScale = Math.max(width / 370, height / 680);
+          const tilt = 0.06 + (reducedMotion ? 0 : Math.sin(t * 0.08) * 0.012);
+          return {
+            cx: width * 0.78 + driftX,
+            cy: height * 0.77 + driftY,
+            rot: tilt,
+            scale: mobileScale,
+            ox: CABO.x,
+            oy: CABO.y,
+            portrait: true,
+          };
+        }
+        // Desktop: seamless North America coastline framing
+        const desktopScale = Math.max(width / 1080, height / 760) * 1.12;
+        const tilt = -0.21 + (reducedMotion ? 0 : Math.sin(t * 0.08) * 0.015);
+        return {
+          cx: width * 0.56 + driftX,
+          cy: height * 0.52 + driftY,
+          rot: tilt,
+          scale: desktopScale,
+          ox: 520,
+          oy: 370,
+          portrait: false,
+        };
+      }
+
+      /** Paint the map, cut to what has been scratched, onto the page. */
+      function drawReveal(frameInfo) {
+        if (!scratched && finish <= 0) return;
+        revealCtx.save();
+        revealCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        revealCtx.globalCompositeOperation = 'source-over';
+        revealCtx.clearRect(0, 0, width, height);
+        drawRevealMap(revealCtx, width, height, frameInfo, fonts);
+        if (finish < 1) {
+          // Keep the scratched areas, plus a uniform fade-in once finishing.
+          revealCtx.setTransform(1, 0, 0, 1, 0, 0);
+          revealCtx.globalCompositeOperation = 'destination-in';
+          if (finish > 0) {
+            const tmp = maskCtx.globalCompositeOperation;
+            maskCtx.globalCompositeOperation = 'source-over';
+            maskCtx.fillStyle = `rgba(0, 0, 0, ${finish.toFixed(3)})`;
+            maskCtx.fillRect(0, 0, mask.width, mask.height);
+            maskCtx.globalCompositeOperation = tmp;
+          }
+          revealCtx.imageSmoothingEnabled = true;
+          revealCtx.drawImage(mask, 0, 0, reveal.width, reveal.height);
+        }
+        revealCtx.restore();
+        ctx.drawImage(reveal, 0, 0, width, height);
       }
 
       function traceSmoothPath(pts) {
@@ -305,7 +896,14 @@
         ctx.lineTo(last.x, last.y);
       }
 
-      function drawAnimatedTrace(pts, t, color, widthPx, dashPattern, speedFactor) {
+      function drawAnimatedTrace(
+        pts,
+        t,
+        color,
+        widthPx,
+        dashPattern,
+        speedFactor,
+      ) {
         traceSmoothPath(pts);
         ctx.save();
         ctx.strokeStyle = color;
@@ -327,6 +925,21 @@
 
         ctx.clearRect(0, 0, width, height);
 
+        if (!reducedMotion) runHint(now);
+        if (finishing && finish < 1) {
+          finish = reducedMotion ? 1 : Math.min(1, finish + 0.025);
+        }
+
+        const portraitNow = width < height;
+        const dX = reducedMotion
+          ? 0
+          : Math.sin(t * 0.14) * (portraitNow ? 8 : 14) - mouseX * (portraitNow ? 0.5 : 1);
+        const dY = reducedMotion
+          ? 0
+          : Math.cos(t * 0.11) * (portraitNow ? 7 : 10) - mouseY * (portraitNow ? 0.5 : 1);
+        const frameInfo = mapFrame(t, portraitNow, dX, dY);
+        drawReveal(frameInfo);
+
         for (const p of particles) {
           if (!reducedMotion) {
             p.x = (p.x + p.vx + 1) % 1;
@@ -340,27 +953,8 @@
         }
 
         ctx.save();
-        const isPortrait = width < height;
-        const driftX = reducedMotion ? 0 : Math.sin(t * 0.14) * (isPortrait ? 8 : 14) - mouseX * (isPortrait ? 0.5 : 1);
-        const driftY = reducedMotion ? 0 : Math.cos(t * 0.11) * (isPortrait ? 7 : 10) - mouseY * (isPortrait ? 0.5 : 1);
-
-        if (isPortrait) {
-          // Mobile portrait: zoom tightly onto the Baja Peninsula with Cabo anchored in lower-right
-          const mobileScale = Math.max(width / 370, height / 680);
-          const tilt = 0.06 + (reducedMotion ? 0 : Math.sin(t * 0.08) * 0.012);
-          ctx.translate(width * 0.78 + driftX, height * 0.77 + driftY);
-          ctx.rotate(tilt);
-          ctx.scale(mobileScale, mobileScale);
-          ctx.translate(-CABO.x, -CABO.y);
-        } else {
-          // Desktop: seamless North America coastline framing
-          const desktopScale = Math.max(width / 1080, height / 760) * 1.12;
-          const tilt = -0.21 + (reducedMotion ? 0 : Math.sin(t * 0.08) * 0.015);
-          ctx.translate(width * 0.56 + driftX, height * 0.52 + driftY);
-          ctx.rotate(tilt);
-          ctx.scale(desktopScale, desktopScale);
-          ctx.translate(-520, -370);
-        }
+        const isPortrait = portraitNow;
+        applyFrame(ctx, frameInfo);
 
         ctx.save();
         ctx.translate(-10, 8);
@@ -402,14 +996,25 @@
         ctx.restore();
 
         if (!reducedMotion) {
-          requestAnimationFrame(render);
+          frame = requestAnimationFrame(render);
         }
       }
 
       resizeCanvas();
+      let hintTimer = 0;
       if (!reducedMotion) {
-        requestAnimationFrame(render);
+        frame = requestAnimationFrame(render);
+      } else {
+        // No swipe animation: scratch the hint strip in one go and show the caption.
+        hintTimer = window.setTimeout(() => {
+          if (interacted) return;
+          scratch(hintPath(0), hintPath(1));
+          placeCaption();
+          stage.classList.add('show-hint');
+          render(0);
+        }, HINT_DELAY_MS);
       }
+      })();
     })();
   </script>
 </body>

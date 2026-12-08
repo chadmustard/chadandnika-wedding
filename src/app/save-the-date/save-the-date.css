@@ -45,6 +45,11 @@ html body.antialiased {
   align-items: center;
   justify-content: center;
   background-color: #0c0d10;
+  /* The page is a scratch card: drags scratch instead of scrolling or selecting. */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .stage canvas#coastline-canvas {
@@ -115,6 +120,89 @@ html body.antialiased {
   opacity: 0.88;
 }
 
+/* Once the map shows through, a soft shadow keeps the lettering legible. */
+.kicker,
+.date-track {
+  transition: text-shadow 1.2s ease;
+}
+
+.stage.show-hint .kicker,
+.stage.is-scratching .kicker {
+  text-shadow: 0 1px 10px rgba(5, 8, 10, 0.85);
+}
+
+.stage.show-hint .date-track,
+.stage.is-scratching .date-track {
+  text-shadow: 0 2px 24px rgba(5, 8, 10, 0.7), 0 1px 4px rgba(5, 8, 10, 0.5);
+}
+
+/* Scratch-off hint: a finger swipes across, then a caption lingers. */
+.scratch-finger {
+  position: absolute;
+  left: -22px;
+  top: -8px;
+  z-index: 20;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: 22px 8px;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.6));
+}
+
+.scratch-finger path {
+  fill: rgba(12, 13, 16, 0.55);
+  stroke: rgba(247, 241, 228, 0.92);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.scratch-finger-tap {
+  fill: rgba(247, 241, 228, 0.18);
+  stroke: rgba(212, 179, 112, 0.7);
+  stroke-width: 1;
+}
+
+.scratch-caption {
+  position: absolute;
+  z-index: 20;
+  white-space: nowrap;
+  text-align: center;
+  translate: -50% 0;
+  pointer-events: none;
+  font-family: var(--body-font);
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(0.85rem, 1.2vw, 1rem);
+  letter-spacing: 0.22em;
+  color: rgba(228, 214, 184, 0.82);
+  text-shadow: 0 1px 8px rgba(5, 8, 10, 0.9);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+
+.stage.show-hint .scratch-caption {
+  opacity: 1;
+  transform: translateY(0);
+  animation: captionBreathe 3.2s ease-in-out 1.2s infinite;
+}
+
+.stage.has-scratched .scratch-caption {
+  opacity: 0;
+  animation: none;
+  transition-duration: 0.5s;
+}
+
+@keyframes captionBreathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
 @keyframes riseIn {
   from {
     opacity: 0;
@@ -173,5 +261,10 @@ html body.antialiased {
 @media (prefers-reduced-motion: reduce) {
   .centerpiece {
     animation: none;
+  }
+
+  .stage.show-hint .scratch-caption {
+    animation: none;
+    transition: none;
   }
 }
