@@ -590,10 +590,19 @@
         'position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none';
       stage.appendChild(svhProbe);
       let visibleHeight = 0;
+      let stageLeft = 0;
+      let stageTop = 0;
 
       function resizeCanvas() {
-        width = window.innerWidth;
-        height = window.innerHeight;
+        // Size the canvas to the box it fills (the 100vh stage), not the window.
+        // On iPhone Chrome, 100vh is taller than innerHeight, and a canvas sized
+        // to the window was stretched to fit, pushing everything drawn on it
+        // (the hint strip, scratches, Cabo) below the page's own elements.
+        const box = stage.getBoundingClientRect();
+        width = box.width || window.innerWidth;
+        height = box.height || window.innerHeight;
+        stageLeft = box.left;
+        stageTop = box.top;
         visibleHeight = Math.min(height, svhProbe.offsetHeight || height);
         dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = width * dpr;
@@ -657,7 +666,7 @@
       const hoverScratch = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
       function onScratchMove(e) {
         if (!pointerDown && !(hoverScratch && e.pointerType === 'mouse')) return;
-        const p = { x: e.clientX, y: e.clientY };
+        const p = { x: e.clientX - stageLeft, y: e.clientY - stageTop };
         scratch(lastPoint ?? p, p);
         lastPoint = p;
         dismissHint();
@@ -749,7 +758,7 @@
         if (isPortrait) {
           // Mobile portrait: zoom tightly onto the Baja Peninsula with Cabo anchored in lower-right,
           // measured against the visible screen so the label clears the browser toolbar.
-          const mobileScale = Math.max(width / 370, height / 680);
+          const mobileScale = Math.max(width / 370, visibleHeight / 680);
           const tilt = 0.06;
           return {
             cx: width * 0.74,
