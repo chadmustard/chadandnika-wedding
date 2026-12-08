@@ -1,4 +1,4 @@
-import { BAJA, CABO, EAST_NA, MAINLAND, PACIFIC_NORTH, RIDGE, type Pt } from './coastline';
+import { BAJA, CABO, EAST_NA, MAINLAND, PACIFIC_NORTH, type Pt } from './coastline';
 
 /**
  * The hidden map under the save-the-date scratch-off: ocean, land, and a label
@@ -104,7 +104,7 @@ function label(
 }
 
 /**
- * Paint the whole map (ocean, shallows, land, ridge, Cabo label) for this frame.
+ * Paint the whole map (ocean, shallows, land, Cabo label) for this frame.
  * `fonts` are CSS font-family lists for the display script and body serif.
  */
 export function drawRevealMap(
@@ -147,19 +147,6 @@ export function drawRevealMap(
   ctx.fillStyle = land;
   smoothPath(ctx, LAND, true);
   ctx.fill();
-
-  // Sierra spine down the peninsula and mainland: a faint darker ridge.
-  ctx.save();
-  ctx.clip();
-  smoothPath(ctx, RIDGE, false);
-  ctx.lineCap = 'round';
-  ctx.lineWidth = 22;
-  ctx.strokeStyle = 'rgba(30, 38, 26, 0.35)';
-  ctx.stroke();
-  ctx.lineWidth = 8;
-  ctx.strokeStyle = 'rgba(28, 34, 24, 0.35)';
-  ctx.stroke();
-  ctx.restore();
 
   ctx.restore();
 
