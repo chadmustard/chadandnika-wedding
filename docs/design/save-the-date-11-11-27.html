@@ -361,8 +361,8 @@
 
       // ---- The hidden map (src/components/save-the-date/revealMap.ts) ----
       /**
-       * The hidden map under the save-the-date scratch-off: ocean, land, and labels
-       * for the Pacific and Cabo San Lucas. Drawn on the canvas (no image
+       * The hidden map under the save-the-date scratch-off: ocean, land, and a label
+       * for Cabo San Lucas. Drawn on the canvas (no image
        * files), in the same coordinate space as the coastline so it lines up with
        * the animated outline. Copied into docs/design/save-the-date-11-11-27.html
        * from src/components/save-the-date/revealMap.ts; keep the two in step.
@@ -464,7 +464,7 @@
       }
 
       /**
-       * Paint the whole map (ocean, shallows, land, ridge, labels) for this frame.
+       * Paint the whole map (ocean, shallows, land, ridge, Cabo label) for this frame.
        * `fonts` are CSS font-family lists for the display script and body serif.
        */
       function drawRevealMap(
@@ -523,34 +523,9 @@
 
         ctx.restore();
 
-        // Labels, in screen space so they stay crisp and upright-ish.
+        // The Cabo label, in screen space so it stays crisp and upright.
         const px = (n) => Math.round(n);
         const zoom = f.portrait ? Math.min(1.25, width / 390) : Math.min(1.25, Math.max(0.8, width / 1280));
-        const oceanColor = 'rgba(176, 222, 226, 0.78)';
-
-        // Portrait: the open sea below Cabo, clear of the stacked date.
-        const pacificAt = f.portrait
-          ? (() => {
-              const c = project(f, CABO);
-              return { x: c.x - 40, y: c.y + 104 * zoom };
-            })()
-          : project(f, { x: 70, y: 330 });
-        label(ctx, 'PACIFIC OCEAN', pacificAt, {
-          font: `italic 300 ${px(13 * zoom)}px ${fonts.body}`,
-          color: oceanColor,
-          spacing: 5 * zoom,
-          angle: f.portrait ? 0 : f.rot,
-        });
-
-        if (!f.portrait) {
-          const mexicoAt = project(f, { x: 560, y: 470 });
-          label(ctx, 'MÉXICO', mexicoAt, {
-            font: `400 ${px(14 * zoom)}px ${fonts.body}`,
-            color: 'rgba(232, 220, 190, 0.55)',
-            spacing: 9 * zoom,
-            angle: f.rot,
-          });
-        }
 
         // Cabo San Lucas, just off the beacon.
         const cabo = project(f, CABO);
