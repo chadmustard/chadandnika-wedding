@@ -283,8 +283,8 @@ export function SaveTheDate() {
         const mobileScale = Math.max(width / 370, height / 680);
         const tilt = 0.06;
         return {
-          cx: width * 0.78,
-          cy: visibleHeight * 0.75,
+          cx: width * 0.74,
+          cy: visibleHeight * 0.72,
           rot: tilt,
           scale: mobileScale,
           ox: CABO.x,

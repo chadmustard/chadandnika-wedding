@@ -118,10 +118,10 @@ The standalone reference file (`docs/design/save-the-date-11-11-27.html`) loads 
 
 The text layout switches on that media query. The canvas switches its framing when the viewport is taller than it is wide, so a short landscape window under 640px gets the stacked date with the desktop coastline (same as the reference).
 
-- **"Save the Date" Kicker**: Horizontally centered across the viewport. Lifted to about halfway between its natural spot above the centered date and the top of the screen (`translateY`).
+- **"Save the Date" Kicker**: Horizontally centered across the viewport. Lifted most of the way from its natural spot above the centered date toward the top of the screen (`translateY`, `- 31vh` in the formula), so it sits on the green land above the coast once the map is revealed.
 - **Date Numbers**: Left-aligned and stacked vertically across three lines (`11` / `11` / `27`), `line-height: 0.94`, `clamp(4.6rem, 23vw, 7.2rem)`. Dropped to the bottom of the visible screen (`translateY`, measured with `svh` so it clears mobile browser toolbars) so the gap under `27` matches the visible gap to the left of the numbers (about 42px on a 375px-wide phone).
 - **Coastline Framing**: Zoomed tightly onto the Baja California Peninsula and Sea of Cortez, connecting seamlessly at the Colorado River Delta and continuing down the mainland coast off the right edge.
-- **Cabo Beacon Placement**: Pinned to `(78% width, 75% of the visible height)` in the lower right-hand corner. The height is measured with `svh`, so the beacon and its *Cabo San Lucas* label clear mobile browser toolbars (iPhone Chrome's bottom bar), and the pinging location stays clearly visible opposite the left-aligned date.
+- **Cabo Beacon Placement**: Pinned to `(74% width, 72% of the visible height)` in the lower right-hand corner. The height is measured with `svh`, so the beacon and its *Cabo San Lucas* label clear mobile browser toolbars (iPhone Chrome's bottom bar), and the pinging location stays clearly visible opposite the left-aligned date.
 
 ### Scratch-to-Reveal Map
 
