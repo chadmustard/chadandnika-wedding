@@ -68,7 +68,7 @@ The standalone reference file (`docs/design/save-the-date-11-11-27.html`) loads 
 - **Selected Palette**: **Ominous Obsidian** (`ominous-obsidian`)
 - **Background Mode**: Solid Flat (`#0C0D10`)
 - **Map Coastline Graphic**: Enabled
-- **Background Motion**: Enabled (1.0x drift velocity)
+- **Background Motion**: The map holds still (no drift, tilt sway or pointer parallax). Only the coastline dashes flow, the particles drift and shimmer, and the Cabo beacon pulses.
 - **Outline Subtlety (Veil)**: `48%` (the reference's `.vignette` layer is not rendered, so this has no effect)
 - **Show "Save the Date" Kicker**: Yes
 - **Show Coordinates (`22.8905° N · 109.9167° W`)**: No
@@ -123,11 +123,22 @@ The text layout switches on that media query. The canvas switches its framing wh
 - **Coastline Framing**: Zoomed tightly onto the Baja California Peninsula and Sea of Cortez, connecting seamlessly at the Colorado River Delta and continuing down the mainland coast off the right edge.
 - **Cabo Beacon Placement**: Pinned to `(78% width, 77% height)` in the lower right-hand corner so the pinging location stays clearly visible opposite the left-aligned date.
 
+### Scratch-to-Reveal Map
+
+Guests can scratch the dark page away to see where the dots and lines are: a painted map of Baja California under the coastline.
+
+- **What's underneath**: night-blue ocean (`#0A2433` → `#0E3446`) with lighter teal shallows along the coast, muted sage-to-sand land (`#3C4A33` → `#6B6040`) and one label: **CABO SAN LUCAS** / *Baja California Sur* beside the beacon. All drawn on the canvas in the coastline's coordinates (`revealMap.ts`), so it moves with the outline and needs no image files.
+- **Scratching**: finger or pen while pressed; a mouse just by moving over the page (only on devices with a real mouse). The brush is about a fingertip wide (`19–36px` radius). Nothing fades in on its own: guests uncover the whole map by scratching.
+- **Legibility**: the coastline, beacon and lettering stay on top. Once the hint plays or the guest scratches, "Save the Date" and the date get a soft dark text shadow.
+- **Hint**: about **2.6s** after load, a cream outline hand swipes across the upper coast (`30%` down on mobile, `22%` on desktop), scratching a strip of sea and land, and *Scratch to reveal* (Spectral italic) appears under it, breathing softly until the guest scratches. With reduced motion, the strip and caption appear without the swipe.
+- **Touch**: the stage sets `touch-action: none` and disables text selection, so dragging scratches instead of scrolling.
+
 ---
 
 ## 5. Motion & Accessibility
 
-- **Reduced Motion**: Respects `@media (prefers-reduced-motion: reduce)` and `window.matchMedia('(prefers-reduced-motion: reduce)')`, disabling rise-in animations, canvas drift, particle shimmer, and pointer parallax.
+- **Reduced Motion**: Respects `@media (prefers-reduced-motion: reduce)` and `window.matchMedia('(prefers-reduced-motion: reduce)')`, disabling rise-in animations, the flowing coastline dashes, particle drift and shimmer, and the beacon pulse.
+- **Scratch-off**: decorative only. The hint hand and caption are `aria-hidden`; nothing in the map is needed to read the date.
 - **Screen Readers**: The hero `<h1>` carries `aria-label="November 11, 2027 — 11 11 27"`, while decorative `·` separators and the `<canvas>` layer are hidden from assistive technology.
 
 ---
@@ -142,7 +153,7 @@ The text layout switches on that media query. The canvas switches its framing wh
 ## 7. Where This Lives in the Repo
 
 - **Source of truth**: this file, plus the standalone reference design at [`docs/design/save-the-date-11-11-27.html`](./docs/design/save-the-date-11-11-27.html). Open it in a browser to see the intended result.
-- **Save-the-date page**: `src/app/save-the-date/page.tsx` (fonts, metadata), `src/app/save-the-date/save-the-date.css` (styles), `src/components/save-the-date/SaveTheDate.tsx` (markup and canvas animation) and `src/components/save-the-date/coastline.ts` (coastline points). The port matches the reference design element for element; change both together.
+- **Save-the-date page**: `src/app/save-the-date/page.tsx` (fonts, metadata), `src/app/save-the-date/save-the-date.css` (styles), `src/components/save-the-date/SaveTheDate.tsx` (markup, canvas animation and scratch-off), `src/components/save-the-date/revealMap.ts` (the hidden map) and `src/components/save-the-date/coastline.ts` (coastline points). The port matches the reference design element for element; change both together.
 - **Gate**: `SAVE_THE_DATE_MODE` (see `src/lib/flags.ts`) is **on by default**. While it is on, middleware shows this page at every page URL and nothing else on the site is reachable. Only `SAVE_THE_DATE_MODE=false` turns it off.
 - **Intentional differences from the reference**: a `theme-color` / `color-scheme: dark` meta tag to tint mobile browser bars, and `aria-hidden` on the canvas.
 - **Future pages** (RSVP, Travel, Accommodations, Schedule) share **Parisienne + Spectral** and the **Ominous Obsidian** tokens.
