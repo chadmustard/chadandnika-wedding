@@ -68,7 +68,7 @@ The standalone reference file (`docs/design/save-the-date-11-11-27.html`) loads 
 - **Selected Palette**: **Ominous Obsidian** (`ominous-obsidian`)
 - **Background Mode**: Solid Flat (`#0C0D10`)
 - **Map Coastline Graphic**: Enabled
-- **Background Motion**: Enabled (1.0x drift velocity)
+- **Background Motion**: The map holds still (no drift, tilt sway or pointer parallax). Only the coastline dashes flow, the particles drift and shimmer, and the Cabo beacon pulses.
 - **Outline Subtlety (Veil)**: `48%` (the reference's `.vignette` layer is not rendered, so this has no effect)
 - **Show "Save the Date" Kicker**: Yes
 - **Show Coordinates (`22.8905° N · 109.9167° W`)**: No
@@ -137,7 +137,7 @@ Guests can scratch the dark page away to see where the dots and lines are: a pai
 
 ## 5. Motion & Accessibility
 
-- **Reduced Motion**: Respects `@media (prefers-reduced-motion: reduce)` and `window.matchMedia('(prefers-reduced-motion: reduce)')`, disabling rise-in animations, canvas drift, particle shimmer, and pointer parallax.
+- **Reduced Motion**: Respects `@media (prefers-reduced-motion: reduce)` and `window.matchMedia('(prefers-reduced-motion: reduce)')`, disabling rise-in animations, the flowing coastline dashes, particle drift and shimmer, and the beacon pulse.
 - **Scratch-off**: decorative only. The hint hand and caption are `aria-hidden`; nothing in the map is needed to read the date.
 - **Screen Readers**: The hero `<h1>` carries `aria-label="November 11, 2027 — 11 11 27"`, while decorative `·` separators and the `<canvas>` layer are hidden from assistive technology.
 

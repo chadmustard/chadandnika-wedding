@@ -571,10 +571,6 @@
       let width = 0;
       let height = 0;
       let dpr = Math.min(window.devicePixelRatio || 1, 2);
-      let mouseX = 0;
-      let mouseY = 0;
-      let targetX = 0;
-      let targetY = 0;
       let frame = 0;
 
       const particles = Array.from({ length: 48 }, () => ({
@@ -647,11 +643,6 @@
         }
       }
 
-      function onPointerMove(e) {
-        targetX = (e.clientX / width - 0.5) * 26;
-        targetY = (e.clientY / height - 0.5) * 18;
-      }
-
       // A mouse scratches just by moving over the page (only where the device
       // really has one); touch and pen scratch while pressed.
       const hoverScratch = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -682,9 +673,6 @@
       }
 
       window.addEventListener('resize', resizeCanvas);
-      if (!reducedMotion) {
-        window.addEventListener('pointermove', onPointerMove);
-      }
       stage.addEventListener('pointerdown', onScratchDown);
       stage.addEventListener('pointermove', onScratchMove);
       stage.addEventListener('pointerup', onScratchUp);
@@ -744,15 +732,18 @@
         }
       }
 
-      /** Where the map sits this frame (same framing as the coastline). */
-      function mapFrame(t, isPortrait, driftX, driftY) {
+      /**
+       * Where the map sits (same framing as the coastline). It holds still: no
+       * drift, tilt sway or pointer parallax, so the scratched map stays put.
+       */
+      function mapFrame(isPortrait) {
         if (isPortrait) {
           // Mobile portrait: zoom tightly onto the Baja Peninsula with Cabo anchored in lower-right
           const mobileScale = Math.max(width / 370, height / 680);
-          const tilt = 0.06 + (reducedMotion ? 0 : Math.sin(t * 0.08) * 0.012);
+          const tilt = 0.06;
           return {
-            cx: width * 0.78 + driftX,
-            cy: height * 0.77 + driftY,
+            cx: width * 0.78,
+            cy: height * 0.77,
             rot: tilt,
             scale: mobileScale,
             ox: CABO.x,
@@ -762,10 +753,10 @@
         }
         // Desktop: seamless North America coastline framing
         const desktopScale = Math.max(width / 1080, height / 760) * 1.12;
-        const tilt = -0.21 + (reducedMotion ? 0 : Math.sin(t * 0.08) * 0.015);
+        const tilt = -0.21;
         return {
-          cx: width * 0.56 + driftX,
-          cy: height * 0.52 + driftY,
+          cx: width * 0.56,
+          cy: height * 0.52,
           rot: tilt,
           scale: desktopScale,
           ox: 520,
@@ -826,23 +817,12 @@
 
       function render(now) {
         const t = reducedMotion ? 0 : now * 0.001 * SPEED;
-        if (!reducedMotion) {
-          mouseX += (targetX - mouseX) * 0.035;
-          mouseY += (targetY - mouseY) * 0.035;
-        }
-
         ctx.clearRect(0, 0, width, height);
 
         if (!reducedMotion) runHint(now);
 
         const portraitNow = width < height;
-        const dX = reducedMotion
-          ? 0
-          : Math.sin(t * 0.14) * (portraitNow ? 8 : 14) - mouseX * (portraitNow ? 0.5 : 1);
-        const dY = reducedMotion
-          ? 0
-          : Math.cos(t * 0.11) * (portraitNow ? 7 : 10) - mouseY * (portraitNow ? 0.5 : 1);
-        const frameInfo = mapFrame(t, portraitNow, dX, dY);
+        const frameInfo = mapFrame(portraitNow);
         drawReveal(frameInfo);
 
         for (const p of particles) {
