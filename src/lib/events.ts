@@ -27,7 +27,7 @@ export const EVENTS: Record<EventSlug, EventInfo> = {
     slug: 'engagement',
     name: 'Engagement Party',
     // Placeholder details — confirm before invites go out.
-    dateLabel: 'Saturday, May 8, 2027',
+    dateLabel: 'May 8, 2027',
     timeLabel: '6:00 PM',
     venue: 'Parks and Rec',
     city: 'Blue Ash, Ohio',
@@ -40,7 +40,7 @@ export const EVENTS: Record<EventSlug, EventInfo> = {
     slug: 'wedding',
     name: 'Wedding',
     // From the save-the-date. Venue and time to come.
-    dateLabel: 'Thursday, November 11, 2027',
+    dateLabel: 'November 11, 2027',
     timeLabel: null,
     venue: null,
     city: 'Cabo San Lucas, Mexico',

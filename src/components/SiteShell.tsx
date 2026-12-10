@@ -68,8 +68,6 @@ export function SiteShell({
     <div className="min-h-screen bg-ob-bg text-ob-ink">
       <Hero
         event={event}
-        addressee={guest.addressee}
-        line={event.slug === 'engagement' ? copy.engagementHeroLine : copy.heroLine}
         image={HERO_IMAGE[event.slug]}
         otherEvent={otherEvent}
         onCta={() => goTo('rsvp')}
@@ -81,13 +79,13 @@ export function SiteShell({
         aria-label="Sections"
         className="sticky top-0 z-40 border-b border-ob-ink/10 bg-ob-bg/85 backdrop-blur-md"
       >
-        <div className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-4 py-3 sm:justify-center sm:gap-4">
+        <div className="mx-auto flex max-w-5xl justify-between overflow-x-auto px-2 py-3 sm:justify-center sm:gap-4 sm:px-4">
           {nav.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => goTo(item.id)}
-              className={`shrink-0 px-3 py-1.5 text-xs uppercase tracking-[0.26em] transition sm:text-[13px] ${
+              className={`shrink-0 whitespace-nowrap px-1.5 py-1.5 text-[11px] uppercase tracking-[0.14em] transition sm:px-3 sm:text-[13px] sm:tracking-[0.26em] ${
                 active === item.id
                   ? 'text-ob-gold underline decoration-ob-gold/60 decoration-1 underline-offset-[10px]'
                   : 'text-ob-muted hover:text-ob-ink'

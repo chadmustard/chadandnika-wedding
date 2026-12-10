@@ -14,8 +14,6 @@ type NavItem = { id: SectionId; label: string };
  */
 export function Hero({
   event,
-  addressee,
-  line,
   image,
   otherEvent,
   onCta,
@@ -23,8 +21,6 @@ export function Hero({
   nav,
 }: {
   event: EventInfo;
-  addressee: string;
-  line: string;
   image: string;
   /** The guest's other event, when they're invited to both. */
   otherEvent: EventInfo | null;
@@ -66,8 +62,7 @@ export function Hero({
       </div>
 
       <div className="relative z-10 mx-auto mt-auto w-full max-w-6xl px-6 pb-16 sm:px-10 sm:pb-20">
-        <p className="kicker animate-fade-up">For {addressee}</p>
-        <h1 className="mt-5 animate-fade-up font-display text-[clamp(3.6rem,13vw,8rem)] leading-[1.05] lg:whitespace-nowrap">
+        <h1 className="animate-fade-up font-display text-[clamp(3.6rem,13vw,8rem)] leading-[1.05] lg:whitespace-nowrap">
           {copy.brand}
         </h1>
         <div
@@ -81,8 +76,13 @@ export function Hero({
           className="mt-5 animate-fade-up font-sans text-xs uppercase leading-loose tracking-[0.28em] sm:text-sm text-ob-gold tabular"
           style={{ animationDelay: '120ms' }}
         >
-          <span>{event.name}</span>
-          <span className="hidden sm:inline"> · </span>
+          {/* The wedding goes without saying; the party gets its name. */}
+          {event.slug !== 'wedding' ? (
+            <>
+              <span className="block sm:inline">{event.name}</span>
+              <span className="hidden sm:inline"> · </span>
+            </>
+          ) : null}
           <span className="block sm:inline">{event.dateLabel}</span>
           {event.city ? (
             <>
@@ -91,12 +91,6 @@ export function Hero({
             </>
           ) : null}
         </p>
-        <p
-          className="mt-3 max-w-md animate-fade-up text-lg font-light italic leading-relaxed text-ob-kicker/90"
-          style={{ animationDelay: '160ms' }}
-        >
-          {line}
-        </p>
         <div
           className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4 animate-fade-up"
           style={{ animationDelay: '220ms' }}
@@ -104,7 +98,8 @@ export function Hero({
           <button type="button" onClick={onCta} className="btn-solid">
             {copy.heroCta}
           </button>
-          <div className="flex flex-wrap gap-x-5 gap-y-2">
+          {/* Phones use the sticky section bar just below instead. */}
+          <div className="hidden flex-wrap gap-x-5 gap-y-2 sm:flex">
             {nav
               .filter((item) => item.id !== 'rsvp')
               .map((item) => (

@@ -13,7 +13,6 @@ export function TravelSection({ event, tone = 'bg-ob-bg' }: { event: EventInfo; 
   const facts = [
     { label: copy.travelWhen, value: event.dateLabel },
     { label: copy.travelFly, value: `${TRAVEL.airport.code} · ${TRAVEL.airport.name}` },
-    { label: copy.travelAgentLabel, value: TRAVEL.agent },
   ];
 
   return (
@@ -47,9 +46,16 @@ export function TravelSection({ event, tone = 'bg-ob-bg' }: { event: EventInfo; 
             <span className="font-display text-5xl text-ob-gold" aria-hidden="true">
               C &amp; V
             </span>
-            <span className="text-[11px] uppercase tracking-[0.34em] text-ob-muted tabular">
-              11 · 11 · 27
-            </span>
+            {TRAVEL.bookingCode ? (
+              <span className="flex flex-col items-center gap-1">
+                <span className="text-[11px] uppercase tracking-[0.34em] text-ob-muted">
+                  {copy.travelCode}
+                </span>
+                <span className="text-2xl font-light tracking-[0.4em] text-ob-ink tabular">
+                  {TRAVEL.bookingCode}
+                </span>
+              </span>
+            ) : null}
             {TRAVEL.bookingUrl ? (
               <a
                 href={TRAVEL.bookingUrl}
@@ -67,7 +73,7 @@ export function TravelSection({ event, tone = 'bg-ob-bg' }: { event: EventInfo; 
           </div>
         </div>
 
-        <dl className="mx-auto mt-12 grid max-w-3xl gap-8 text-center sm:grid-cols-3">
+        <dl className="mx-auto mt-12 grid max-w-xl gap-8 text-center sm:grid-cols-2">
           {facts.map((fact) => (
             <div key={fact.label}>
               <dt className="kicker">{fact.label}</dt>
