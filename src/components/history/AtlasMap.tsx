@@ -120,19 +120,18 @@ const SKIP_STATES = new Set([
   'District of Columbia',
 ]);
 
+/** Ominous Obsidian globe (DESIGN.md): dark sea, warm land, gold glow. */
 const MAP = {
-  land: '#e8e0d4',
-  landActive: '#c9b8a4',
-  landEmpty: '#efe8dc',
-  stroke: '#8a7f72',
-  strokeStrong: '#2a2622',
-  ink: '#141210',
-  cream: '#f2ebe1',
-  ocean: '#d9d0c3',
-  atmosphere: '#c4b8a6',
+  land: '#4a4130',
+  landActive: '#8a7240',
+  landEmpty: '#25272d',
+  stroke: '#6e665a',
+  ink: '#F7F1E4',
+  ocean: '#14161b',
+  atmosphere: '#D4B370',
 };
 
-/** Saturated path/avatar colors — readable on cream land. */
+/** Saturated path/avatar colors — readable on the dark globe. */
 const PERSON_PALETTE = [
   '#2f9e6b',
   '#e4572e',
@@ -265,7 +264,7 @@ function PersonRow({
       <button
         type="button"
         onClick={onSelect}
-        className="flex w-full items-center gap-3 py-3 text-left transition hover:bg-white/50"
+        className="flex w-full items-center gap-3 py-3 text-left transition hover:bg-ob-ink/[0.04]"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -278,7 +277,7 @@ function PersonRow({
           <span className="block text-sm font-medium">
             {person.displayName}
           </span>
-          <span className="block text-xs text-wedding-stone">{path}</span>
+          <span className="block text-xs text-ob-muted">{path}</span>
         </span>
       </button>
     </li>
@@ -356,20 +355,20 @@ function PlaceDetail({
   }
 
   return (
-    <div className="animate-fade-up border border-wedding-ink/10 bg-white/55 p-5 sm:p-6">
+    <div className="animate-fade-up border border-ob-ink/10 bg-ob-ink/[0.04] p-5 sm:p-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.18em] text-wedding-stone">
+          <p className="text-xs uppercase tracking-[0.18em] text-ob-muted">
             Place
           </p>
-          <h3 className="mt-1 font-display text-3xl tracking-tight">
+          <h3 className="mt-1 font-display text-4xl">
             {selection.placeLabel}
           </h3>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="text-sm text-wedding-stone hover:text-wedding-ink"
+          className="text-sm text-ob-muted hover:text-ob-ink"
         >
           Close
         </button>
@@ -377,7 +376,7 @@ function PlaceDetail({
 
       <div className="mt-6">
         <div className="flex items-end justify-between gap-3">
-          <p className="text-xs uppercase tracking-[0.18em] text-wedding-stone">
+          <p className="text-xs uppercase tracking-[0.18em] text-ob-muted">
             Photos from here
           </p>
           {canUpload ? (
@@ -385,7 +384,7 @@ function PlaceDetail({
               type="button"
               disabled={uploading}
               onClick={() => fileInputRef.current?.click()}
-              className="text-sm text-wedding-ink underline decoration-wedding-sage decoration-2 underline-offset-4 disabled:opacity-50"
+              className="text-sm text-ob-ink underline decoration-ob-gold decoration-2 underline-offset-4 disabled:opacity-50"
             >
               {uploading ? 'Uploading…' : 'Add a photo'}
             </button>
@@ -400,7 +399,7 @@ function PlaceDetail({
               onChange={(e) => setCaption(e.target.value)}
               placeholder="Optional caption"
               maxLength={200}
-              className="w-full border border-wedding-ink/15 bg-white/70 px-3 py-2 text-sm outline-none focus:border-wedding-ink/40 sm:max-w-xs"
+              className="w-full border border-ob-ink/15 bg-ob-ink/[0.04] px-3 py-2 text-sm outline-none focus:border-ob-ink/40 sm:max-w-xs"
             />
             <input
               ref={fileInputRef}
@@ -409,28 +408,28 @@ function PlaceDetail({
               className="hidden"
               onChange={(e) => void onFileChange(e.target.files)}
             />
-            <p className="text-xs text-wedding-stone">
+            <p className="text-xs text-ob-muted">
               JPEG, PNG, or WebP · under 5MB. iPhone photos: choose “Most
               Compatible” / JPEG if the upload is rejected.
             </p>
           </div>
         ) : viewerPersonId ? (
-          <p className="mt-2 text-xs text-wedding-stone">
+          <p className="mt-2 text-xs text-ob-muted">
             Only guests who’ve lived in {selection.placeLabel} can attach photos.
           </p>
         ) : (
-          <p className="mt-2 text-xs text-wedding-stone">
+          <p className="mt-2 text-xs text-ob-muted">
             Open your personal invite link to attach photos from places you’ve
             lived.
           </p>
         )}
 
         {uploadError ? (
-          <p className="mt-2 text-sm text-red-700/80">{uploadError}</p>
+          <p className="mt-2 text-sm text-ob-rose">{uploadError}</p>
         ) : null}
 
         {photos.length === 0 ? (
-          <p className="mt-3 text-sm text-wedding-stone">
+          <p className="mt-3 text-sm text-ob-muted">
             No photos yet
             {canUpload ? ' — be the first.' : '.'}
           </p>
@@ -444,7 +443,7 @@ function PlaceDetail({
                   alt={photo.caption ?? ''}
                   className="aspect-[4/3] w-full object-cover"
                 />
-                <p className="mt-1.5 text-xs text-wedding-stone">
+                <p className="mt-1.5 text-xs text-ob-muted">
                   {photo.uploadedByDisplayName ?? 'Guest'}
                   {photo.caption ? ` · ${photo.caption}` : ''}
                 </p>
@@ -455,15 +454,15 @@ function PlaceDetail({
       </div>
 
       <div className="mt-8">
-        <p className="text-xs uppercase tracking-[0.18em] text-wedding-stone">
+        <p className="text-xs uppercase tracking-[0.18em] text-ob-muted">
           Here now
         </p>
         {current.length === 0 ? (
-          <p className="mt-2 text-sm text-wedding-stone">
+          <p className="mt-2 text-sm text-ob-muted">
             Nobody from the guest list is here right now.
           </p>
         ) : (
-          <ul className="mt-2 divide-y divide-wedding-ink/10 border-t border-wedding-ink/10">
+          <ul className="mt-2 divide-y divide-ob-ink/10 border-t border-ob-ink/10">
             {current.map((person) => (
               <PersonRow
                 key={person.id}
@@ -477,15 +476,15 @@ function PlaceDetail({
       </div>
 
       <div className="mt-8">
-        <p className="text-xs uppercase tracking-[0.18em] text-wedding-stone">
+        <p className="text-xs uppercase tracking-[0.18em] text-ob-muted">
           Lived here before
         </p>
         {former.length === 0 ? (
-          <p className="mt-2 text-sm text-wedding-stone">
+          <p className="mt-2 text-sm text-ob-muted">
             No one else on the guest list has a stop here in their timeline.
           </p>
         ) : (
-          <ul className="mt-2 divide-y divide-wedding-ink/10 border-t border-wedding-ink/10">
+          <ul className="mt-2 divide-y divide-ob-ink/10 border-t border-ob-ink/10">
             {former.map((person) => (
               <PersonRow
                 key={person.id}
@@ -515,7 +514,7 @@ function PersonDetail({
   const stays = sortedStays(person);
 
   return (
-    <div className="animate-fade-up border border-wedding-ink/10 bg-white/55 p-5 sm:p-6">
+    <div className="animate-fade-up border border-ob-ink/10 bg-ob-ink/[0.04] p-5 sm:p-6">
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -526,10 +525,10 @@ function PersonDetail({
             style={{ boxShadow: `0 0 0 2px ${color}` }}
           />
           <div>
-            <h3 className="font-display text-2xl tracking-tight">
+            <h3 className="font-display text-3xl">
               {person.displayName}
             </h3>
-            <p className="text-sm text-wedding-stone">
+            <p className="text-sm text-ob-muted">
               {stays.map((s) => s.placeLabel).join(' → ')}
             </p>
           </div>
@@ -538,21 +537,21 @@ function PersonDetail({
           <button
             type="button"
             onClick={onBack}
-            className="text-wedding-stone hover:text-wedding-ink"
+            className="text-ob-muted hover:text-ob-ink"
           >
             Back
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="text-wedding-stone hover:text-wedding-ink"
+            className="text-ob-muted hover:text-ob-ink"
           >
             Close
           </button>
         </div>
       </div>
 
-      <ul className="mt-5 space-y-2 border-t border-wedding-ink/10 pt-4">
+      <ul className="mt-5 space-y-2 border-t border-ob-ink/10 pt-4">
         {stays.map((stay) => (
           <li key={stay.id} className="flex items-center gap-2 text-sm">
             <span
@@ -561,7 +560,7 @@ function PersonDetail({
             />
             <span className="font-medium">{stay.placeLabel}</span>
             {stay.isCurrent ? (
-              <span className="text-wedding-stone"> (now)</span>
+              <span className="text-ob-muted"> (now)</span>
             ) : null}
           </li>
         ))}
@@ -595,7 +594,7 @@ export function AtlasMap({
     () =>
       new THREE.MeshLambertMaterial({
         color: MAP.ocean,
-        emissive: new THREE.Color('#cfc6b8'),
+        emissive: new THREE.Color('#2a2c33'),
         emissiveIntensity: 0.08,
       }),
     [],
@@ -884,7 +883,7 @@ export function AtlasMap({
     <div className="space-y-4">
       <div
         ref={containerRef}
-        className="relative aspect-[4/3] w-full overflow-hidden border border-wedding-ink/10 bg-[#ebe4d8] sm:aspect-[16/10]"
+        className="relative aspect-[4/3] w-full overflow-hidden border border-ob-ink/10 bg-ob-page sm:aspect-[16/10]"
       >
         {size.w > 0 && size.h > 0 ? (
           <Globe
@@ -912,7 +911,7 @@ export function AtlasMap({
               if (occupied.has(name)) return MAP.land;
               return MAP.landEmpty;
             }}
-            polygonSideColor={() => 'rgba(138,127,114,0.25)'}
+            polygonSideColor={() => 'rgba(212,179,112,0.12)'}
             polygonStrokeColor={() => MAP.stroke}
             polygonAltitude={(d: object) =>
               placeSelection?.placeLabel ===
@@ -968,7 +967,7 @@ export function AtlasMap({
           />
         ) : null}
 
-        <p className="pointer-events-none absolute left-3 top-3 z-10 text-[10px] uppercase tracking-[0.18em] text-wedding-stone">
+        <p className="pointer-events-none absolute left-3 top-3 z-10 text-[10px] uppercase tracking-[0.18em] text-ob-muted">
           Drag to spin · scroll to zoom
         </p>
       </div>
@@ -998,7 +997,7 @@ export function AtlasMap({
           />
         </div>
       ) : (
-        <p className="text-sm text-wedding-stone">
+        <p className="text-sm text-ob-muted">
           Drag the globe, zoom into a place, and click a state or country to see
           who’s there. Lived there? You can attach a photo. Each guest has a
           color — matching ring and path.

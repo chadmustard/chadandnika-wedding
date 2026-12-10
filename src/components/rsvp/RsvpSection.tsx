@@ -3,9 +3,18 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { copy } from '@/lib/copy';
 import type { EventInfo } from '@/lib/events';
+import { SectionHeading } from '@/components/ui/SectionHeading';
 import { invitationFor, type Guest, type HouseholdMember } from '@/lib/guest-types';
 
-export function RsvpSection({ guest, event }: { guest: Guest; event: EventInfo }) {
+export function RsvpSection({
+  guest,
+  event,
+  tone = 'bg-ob-bg',
+}: {
+  guest: Guest;
+  event: EventInfo;
+  tone?: string;
+}) {
   const invitation = invitationFor(guest, event.slug);
   // Only household members invited to this event can be RSVP'd for.
   const householdOthers = useMemo(
@@ -71,25 +80,25 @@ export function RsvpSection({ guest, event }: { guest: Guest; event: EventInfo }
   return (
     <section
       id="rsvp"
-      className="scroll-mt-16 border-b border-wedding-ink/10 px-6 py-20 sm:py-28"
+      className={`scroll-mt-16 px-6 py-20 sm:py-28 ${tone}`}
     >
       <div className="mx-auto max-w-xl">
-        <h2 className="font-display text-4xl tracking-tight sm:text-5xl">
-          {copy.rsvpHeadline}
-        </h2>
-        <p className="mt-3 text-wedding-stone">
-          {event.name} · {event.dateLabel}. {copy.rsvpSub}
-        </p>
+        <SectionHeading
+          kicker={copy.rsvpKicker}
+          title={copy.rsvpHeadline}
+          sub={`${event.name} · ${event.dateLabel}. ${copy.rsvpSub}`}
+        />
 
         {status === 'done' ? (
-          <div className="mt-10 animate-fade-up border-l-2 border-wedding-sage pl-5">
-            <p className="text-lg leading-relaxed">
+          <div className="mt-10 animate-fade-up border border-ob-gold/30 bg-ob-raised/60 px-6 py-8 text-center">
+            <p className="font-display text-3xl text-ob-gold">{savedAttending ? 'See you there' : 'We’ll miss you'}</p>
+            <p className="mt-3 text-lg font-light leading-relaxed text-ob-kicker">
               {savedAttending ? copy.rsvpSuccessYes : copy.rsvpSuccessNo}
             </p>
             <button
               type="button"
               onClick={() => setStatus('idle')}
-              className="mt-6 text-sm text-wedding-stone underline-offset-4 hover:underline"
+              className="mt-6 text-sm uppercase tracking-[0.22em] text-ob-muted underline-offset-4 hover:text-ob-gold"
             >
               Change your mind
             </button>
@@ -97,7 +106,7 @@ export function RsvpSection({ guest, event }: { guest: Guest; event: EventInfo }
         ) : (
           <form onSubmit={onSubmit} className="mt-10 space-y-6">
             <label className="block">
-              <span className="text-sm tracking-wide text-wedding-stone">
+              <span className="kicker">
                 {copy.rsvpNameLabel}
               </span>
               <input
@@ -105,13 +114,13 @@ export function RsvpSection({ guest, event }: { guest: Guest; event: EventInfo }
                 value={guest.displayName}
                 readOnly
                 disabled
-                className="mt-2 w-full border border-wedding-ink/10 bg-wedding-ink/[0.04] px-4 py-3 text-wedding-ink/80 outline-none"
+                className="mt-3 w-full border border-ob-ink/10 bg-ob-ink/[0.03] px-4 py-3 text-lg text-ob-ink/70 outline-none"
               />
             </label>
 
             {householdOthers.length > 0 ? (
               <fieldset>
-                <legend className="text-sm tracking-wide text-wedding-stone">
+                <legend className="kicker">
                   {copy.rsvpHouseholdLabel}
                 </legend>
                 <div className="mt-3 space-y-2">
@@ -120,15 +129,15 @@ export function RsvpSection({ guest, event }: { guest: Guest; event: EventInfo }
                     return (
                       <label
                         key={member.id}
-                        className="flex cursor-pointer items-center gap-3 border border-wedding-ink/10 bg-white/40 px-4 py-3"
+                        className="flex cursor-pointer items-center gap-3 border border-ob-ink/15 bg-ob-ink/[0.03] px-4 py-3 transition hover:border-ob-gold/50"
                       >
                         <input
                           type="checkbox"
                           checked={checked}
                           onChange={() => toggleMember(member.id)}
-                          className="h-4 w-4 accent-wedding-ink"
+                          className="h-4 w-4 accent-[#D4B370]"
                         />
-                        <span className="text-sm tracking-wide">
+                        <span className="text-base">
                           {member.displayName}
                         </span>
                       </label>
@@ -139,7 +148,7 @@ export function RsvpSection({ guest, event }: { guest: Guest; event: EventInfo }
             ) : null}
 
             <fieldset>
-              <legend className="text-sm tracking-wide text-wedding-stone">
+              <legend className="kicker">
                 {copy.rsvpAttendingLabel}
               </legend>
               <div className="mt-3 flex gap-3">
@@ -151,10 +160,11 @@ export function RsvpSection({ guest, event }: { guest: Guest; event: EventInfo }
                     key={String(opt.value)}
                     type="button"
                     onClick={() => setAttending(opt.value)}
-                    className={`flex-1 border px-4 py-3 text-sm tracking-wide transition ${
+                    aria-pressed={attending === opt.value}
+                    className={`flex-1 border px-4 py-3 text-sm uppercase tracking-[0.22em] transition ${
                       attending === opt.value
-                        ? 'border-wedding-ink bg-wedding-ink text-wedding-cream'
-                        : 'border-wedding-ink/15 bg-white/40 hover:border-wedding-ink/40'
+                        ? 'border-ob-gold bg-ob-gold/15 text-ob-gold'
+                        : 'border-ob-ink/15 text-ob-kicker hover:border-ob-gold/50'
                     }`}
                   >
                     {opt.label}
@@ -164,7 +174,7 @@ export function RsvpSection({ guest, event }: { guest: Guest; event: EventInfo }
             </fieldset>
 
             <label className="block">
-              <span className="text-sm tracking-wide text-wedding-stone">
+              <span className="kicker">
                 {copy.rsvpDietaryLabel}
               </span>
               <textarea
@@ -172,7 +182,7 @@ export function RsvpSection({ guest, event }: { guest: Guest; event: EventInfo }
                 onChange={(e) => setDietary(e.target.value)}
                 rows={3}
                 placeholder={copy.rsvpDietaryPlaceholder}
-                className="mt-2 w-full resize-y border border-wedding-ink/15 bg-white/60 px-4 py-3 outline-none transition focus:border-wedding-sage"
+                className="mt-3 w-full resize-y border border-ob-ink/15 bg-ob-ink/[0.03] px-4 py-3 text-base text-ob-ink outline-none transition placeholder:italic placeholder:text-ob-muted/60 focus:border-ob-gold/70"
               />
             </label>
 
@@ -189,7 +199,7 @@ export function RsvpSection({ guest, event }: { guest: Guest; event: EventInfo }
             />
 
             {error ? (
-              <p className="text-sm text-wedding-blush" role="alert">
+              <p className="text-sm text-ob-rose" role="alert">
                 {error}
               </p>
             ) : null}
@@ -197,7 +207,7 @@ export function RsvpSection({ guest, event }: { guest: Guest; event: EventInfo }
             <button
               type="submit"
               disabled={status === 'submitting'}
-              className="bg-wedding-ink px-6 py-3 text-sm font-medium tracking-wide text-wedding-cream transition hover:bg-wedding-charcoal disabled:opacity-60"
+              className="btn-solid w-full sm:w-auto"
             >
               {status === 'submitting' ? copy.rsvpSubmitting : copy.rsvpSubmit}
             </button>

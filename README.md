@@ -1,6 +1,6 @@
 # Chad & Nika Wedding
 
-Invite-only site for our **engagement party** and **wedding**. Guests unlock with their phone number (or an invite-token link / QR), watch an envelope open, and see only the events they're invited to. No passwords, no OAuth, no SMS codes. Open each event by flipping its `open` flag in [`src/lib/events.ts`](./src/lib/events.ts).
+Invite-only site for our **engagement party** and **wedding**. Guests unlock with their phone number (or an invite-token link / QR) and land straight on their event page; they see only the events they're invited to. The save-the-date was the invitation, so there's no envelope or invite card. No passwords, no OAuth, no SMS codes. Open each event by flipping its `open` flag in [`src/lib/events.ts`](./src/lib/events.ts).
 
 See [WEDDING_WEBSITE_PLAN.md](./WEDDING_WEBSITE_PLAN.md) for product scope and [docs/DEPLOY.md](./docs/DEPLOY.md) for Supabase + Vercel + QR print notes.
 
@@ -9,7 +9,6 @@ See [WEDDING_WEBSITE_PLAN.md](./WEDDING_WEBSITE_PLAN.md) for product scope and [
 - Next.js 14 (App Router) + TypeScript + Tailwind
 - Prisma 7 → Supabase Postgres
 - Signed httpOnly session cookie — phone unlock or `/i/{token}` sets the session
-- [Motion](https://motion.dev) for the envelope reveal
 - Vercel hosting
 
 Architecture mirrors [mustards-masters](../mustards-masters) (Prisma adapter, env split, yarn scripts) without Supabase Auth.
@@ -29,7 +28,7 @@ Then open [http://localhost:3000/i/dev-bypass](http://localhost:3000/i/dev-bypas
 
 ## Save-the-date mode
 
-**On by default.** Every page URL shows the save-the-date landing page (designed in [DESIGN.md](./DESIGN.md), reference file [`docs/design/save-the-date-11-11-27.html`](./docs/design/save-the-date-11-11-27.html)) and nothing else is reachable. Other pages show the landing page with the URL unchanged. APIs and public images return 404, the image optimizer returns 400, and `/robots.txt` disallows all crawlers. Set `SAVE_THE_DATE_MODE=false` (in `.env.local`, or in Vercel and redeploy) to open the normal invite flow. A missing or mistyped value keeps the site locked.
+**On by default.** Every page URL shows the save-the-date landing page (designed in [DESIGN.md](./DESIGN.md), reference file [`docs/design/save-the-date-11-11-27.html`](./docs/design/save-the-date-11-11-27.html)) and nothing else is reachable. Other pages show the landing page with the URL unchanged. APIs and public images return 404, the image optimizer returns 400, and `/robots.txt` disallows all crawlers. Set `SAVE_THE_DATE_MODE=false` (in `.env.local`, or in Vercel and redeploy) to open the normal invite flow. A missing or mistyped value keeps the site locked. `/save-the-date` itself stays public either way.
 
 Locally, visit `/i/dev-bypass` first (needs `ALLOW_DEV_BYPASS=true`) to see the full site while the mode is on.
 
@@ -45,7 +44,7 @@ Columns are matched by header name:
 | `Phone` | What the guest types to unlock. US numbers in any format; international with a leading `+`. People sharing a number get a "who's holding the phone?" step. |
 | `Events` | `engagement`, `wedding`, or `"engagement,wedding"`. Defaults to `wedding`. |
 | `Timeline` | Places lived, for the wedding atlas (required for wedding guests). US entries use **state names**; international places use `Ukraine`, `Italy`, or `Singapore`. |
-| `Household` | Shared labels group people for joint RSVPs and the envelope addressee. |
+| `Household` | Shared labels group people for joint RSVPs and the "For …" line on the event page. |
 | `Address` | Mailing address. |
 
 Event details (date, time, venue, open/closed) live in [`src/lib/events.ts`](./src/lib/events.ts).
@@ -57,7 +56,7 @@ yarn prisma:seed:local   # or :remote
 yarn qr:generate:local   # regenerate print QR PNGs
 ```
 
-Stable dev invite URLs for the couple: `/i/dev-chad`, `/i/dev-nika`. To replay the envelope locally, clear `Invitation.openedAt` or use "Open the envelope again" on the home page.
+Stable dev invite URLs for the couple: `/i/dev-chad`, `/i/dev-nika`.
 
 ## Scripts
 
@@ -70,8 +69,14 @@ Stable dev invite URLs for the couple: `/i/dev-chad`, `/i/dev-nika`. To replay t
 
 ## Sections
 
-1. **Hero** — full-bleed composition, brand-first
+Every page follows [DESIGN.md](./DESIGN.md) (Parisienne + Spectral, Ominous Obsidian).
+
+1. **Hero** — full-bleed photo sunk into the obsidian ground; links to the guest's other event when they have two
 2. **RSVP** — tied to invite session
-3. **Registry** — honeymoon fund + Venmo
-4. **Schedule** — TBD placeholder
-5. **History** — US atlas + Singapore / Ukraine / Italy insets
+3. **Details** — engagement party only
+4. **Travel** — wedding only; booking card for the room block. Link, resort and book-by date live in [`src/lib/travel.ts`](./src/lib/travel.ts)
+5. **Registry** — store registry card + the Home Fund (suggested amounts that open Venmo prefilled, with a QR code on desktop). Links and amounts live in [`src/lib/registry.ts`](./src/lib/registry.ts)
+6. **Schedule** — placeholder
+7. **History** — globe atlas of where everyone has lived
+
+`/save-the-date` stays public after save-the-date mode is turned off, so the page can still be shared.

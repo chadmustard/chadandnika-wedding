@@ -10,8 +10,6 @@ export type EventSlug = 'engagement' | 'wedding';
 export type EventInfo = {
   slug: EventSlug;
   name: string;
-  /** Line above the couple's names on the invite card. */
-  kicker: string;
   dateLabel: string;
   timeLabel: string | null;
   venue: string | null;
@@ -28,7 +26,6 @@ export const EVENTS: Record<EventSlug, EventInfo> = {
   engagement: {
     slug: 'engagement',
     name: 'Engagement Party',
-    kicker: 'Come celebrate the engagement of',
     // Placeholder details — confirm before invites go out.
     dateLabel: 'Saturday, May 8, 2027',
     timeLabel: '6:00 PM',
@@ -42,11 +39,11 @@ export const EVENTS: Record<EventSlug, EventInfo> = {
   wedding: {
     slug: 'wedding',
     name: 'Wedding',
-    kicker: 'Request the pleasure of your company at the wedding of',
-    dateLabel: 'Date to come',
+    // From the save-the-date. Venue and time to come.
+    dateLabel: 'Thursday, November 11, 2027',
     timeLabel: null,
     venue: null,
-    city: null,
+    city: 'Cabo San Lucas, Mexico',
     mapUrl: null,
     open: false,
     csvKey: 'wedding',

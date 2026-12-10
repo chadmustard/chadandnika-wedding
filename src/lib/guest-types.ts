@@ -6,7 +6,6 @@ export type GuestInvitation = {
   attending: boolean | null;
   dietaryRestrictions: string | null;
   respondedAt: string | null;
-  openedAt: string | null;
 };
 
 export type HouseholdMember = {

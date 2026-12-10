@@ -70,7 +70,7 @@ Set `open: true` on each event in [`src/lib/events.ts`](../src/lib/events.ts) an
 ## 6. Smoke test checklist
 
 - [ ] Unauthenticated visit → `/gate`
-- [ ] Phone unlock sets cookie and plays the envelope (shared numbers ask who you are)
+- [ ] Phone unlock sets cookie and lands on the guest's event page (shared numbers ask who you are)
 - [ ] `/i/{token}` sets cookie and unlocks home (when an event they're invited to is open)
 - [ ] RSVP updates that event's invitation (+ checked household members invited to it)
 - [ ] Engagement-only guests can't open `/wedding` or the atlas

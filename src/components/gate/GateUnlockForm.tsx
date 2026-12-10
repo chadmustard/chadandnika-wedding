@@ -51,7 +51,7 @@ export function GateUnlockForm() {
   if (choices) {
     return (
       <div className="mx-auto mt-10 w-full max-w-sm text-left">
-        <p className="text-sm tracking-wide text-wedding-mist/80">
+        <p className="text-base font-light italic text-ob-kicker/90">
           {copy.gateChooseLabel}
         </p>
         <div className="mt-3 space-y-2">
@@ -61,21 +61,21 @@ export function GateUnlockForm() {
               type="button"
               disabled={status === 'submitting'}
               onClick={() => void unlock(c.id)}
-              className="w-full border border-wedding-mist/25 bg-wedding-night/40 px-4 py-3 text-left text-wedding-cream transition hover:border-wedding-sage disabled:opacity-60"
+              className="w-full border border-ob-ink/15 bg-ob-ink/[0.03] px-4 py-3 text-left text-ob-ink transition hover:border-ob-gold/60 disabled:opacity-60"
             >
               I’m {c.firstName}
             </button>
           ))}
         </div>
         {error ? (
-          <p className="mt-3 text-sm text-wedding-blush" role="alert">
+          <p className="mt-3 text-sm text-ob-rose" role="alert">
             {error}
           </p>
         ) : null}
         <button
           type="button"
           onClick={() => setChoices(null)}
-          className="mt-4 text-sm text-wedding-stone underline-offset-4 hover:underline"
+          className="mt-4 text-sm text-ob-muted underline-offset-4 hover:underline"
         >
           Use a different number
         </button>
@@ -86,7 +86,7 @@ export function GateUnlockForm() {
   return (
     <form onSubmit={onSubmit} className="mx-auto mt-10 w-full max-w-sm text-left">
       <label className="block">
-        <span className="text-sm tracking-wide text-wedding-mist/80">
+        <span className="kicker">
           {copy.gatePhoneLabel}
         </span>
         <input
@@ -97,7 +97,7 @@ export function GateUnlockForm() {
           autoComplete="tel"
           required
           placeholder={copy.gatePhonePlaceholder}
-          className="mt-2 w-full border border-wedding-mist/25 bg-wedding-night/40 px-4 py-3 text-lg tracking-wide text-wedding-cream outline-none transition placeholder:text-wedding-stone focus:border-wedding-sage"
+          className="mt-2 w-full border border-ob-ink/15 bg-ob-ink/[0.03] px-4 py-3 text-lg tracking-wide text-ob-ink outline-none transition placeholder:text-ob-muted focus:border-ob-gold/70"
         />
       </label>
 
@@ -113,7 +113,7 @@ export function GateUnlockForm() {
       />
 
       {error ? (
-        <p className="mt-3 text-sm text-wedding-blush" role="alert">
+        <p className="mt-3 text-sm text-ob-rose" role="alert">
           {error}
         </p>
       ) : null}
@@ -121,7 +121,7 @@ export function GateUnlockForm() {
       <button
         type="submit"
         disabled={status === 'submitting'}
-        className="mt-5 w-full border border-wedding-cream/80 bg-wedding-cream px-4 py-3 text-sm font-medium tracking-wide text-wedding-night transition hover:bg-wedding-mist disabled:opacity-60"
+        className="btn-solid mt-6 w-full"
       >
         {status === 'submitting' ? copy.gateSubmitting : copy.gateSubmit}
       </button>

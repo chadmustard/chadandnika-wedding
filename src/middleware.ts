@@ -10,6 +10,12 @@ import { isSaveTheDateMode } from '@/lib/flags';
 const PUBLIC_PATHS = ['/i', '/gate', '/api/unlock'];
 
 /**
+ * Exact paths anyone can open once save-the-date mode is off. The
+ * save-the-date page stays up so it can still be shared after the site opens.
+ */
+const PUBLIC_FILES = ['/save-the-date'];
+
+/**
  * The only paths reachable while save-the-date mode is on (prefix matches).
  * `/_vercel/insights` and `/_vercel/speed-insights` serve Vercel Analytics;
  * the rest of `/_vercel` (e.g. its image service) stays blocked.
@@ -34,7 +40,7 @@ function matches(pathname: string, paths: string[]) {
 }
 
 function isPublic(pathname: string) {
-  return matches(pathname, PUBLIC_PATHS);
+  return matches(pathname, PUBLIC_PATHS) || PUBLIC_FILES.includes(pathname);
 }
 
 export async function middleware(request: NextRequest) {

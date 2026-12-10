@@ -1,21 +1,8 @@
-import type { Metadata } from 'next';
-import { Instrument_Serif, Figtree } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
 import { Analytics } from '@vercel/analytics/react';
 import { copy } from '@/lib/copy';
+import { parisienne, spectral } from '@/lib/fonts';
 import './globals.css';
-
-const display = Instrument_Serif({
-  subsets: ['latin'],
-  weight: '400',
-  variable: '--font-display',
-  display: 'swap',
-});
-
-const sans = Figtree({
-  subsets: ['latin'],
-  variable: '--font-sans',
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   title: {
@@ -33,13 +20,19 @@ export const metadata: Metadata = {
   },
 };
 
+// Tints mobile browser bars to the Ominous Obsidian ground (DESIGN.md).
+export const viewport: Viewport = {
+  themeColor: '#0C0D10',
+  colorScheme: 'dark',
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable}`}>
+    <html lang="en" className={`${parisienne.variable} ${spectral.variable}`}>
       <body className="font-sans antialiased">
         {children}
         <Analytics />

@@ -11,7 +11,6 @@ type InvitationRow = {
   attending: boolean | null;
   dietaryRestrictions: string | null;
   respondedAt: Date | null;
-  openedAt: Date | null;
 };
 
 function toInvitations(rows: InvitationRow[]): GuestInvitation[] {
@@ -22,7 +21,6 @@ function toInvitations(rows: InvitationRow[]): GuestInvitation[] {
       attending: row.attending,
       dietaryRestrictions: row.dietaryRestrictions,
       respondedAt: row.respondedAt?.toISOString() ?? null,
-      openedAt: row.openedAt?.toISOString() ?? null,
     }));
 }
 
@@ -31,7 +29,6 @@ const invitationSelect = {
   attending: true,
   dietaryRestrictions: true,
   respondedAt: true,
-  openedAt: true,
 } as const;
 
 export async function getGuestById(personId: string): Promise<Guest | null> {

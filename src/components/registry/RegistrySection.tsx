@@ -2,94 +2,116 @@
 
 import { useState } from 'react';
 import { copy } from '@/lib/copy';
+import { HOME_FUND, REGISTRY_STORES } from '@/lib/registry';
+import type { Guest } from '@/lib/guest-types';
+import { SectionHeading } from '@/components/ui/SectionHeading';
+import { HomeFundDialog } from './HomeFundDialog';
 
-export function RegistrySection() {
-  const [open, setOpen] = useState(false);
+/**
+ * Two gift cards side by side: the store registry (opens the store's own
+ * registry page in a new tab) and the Home Fund (opens a contribution sheet).
+ */
+export function RegistrySection({ guest, tone = 'bg-ob-bg' }: { guest: Guest; tone?: string }) {
+  const [fundOpen, setFundOpen] = useState(false);
 
   return (
-    <section
-      id="registry"
-      className="scroll-mt-16 border-b border-wedding-ink/10 bg-[linear-gradient(180deg,#ebe3d6_0%,#f2ebe1_100%)] px-6 py-20 sm:py-28"
-    >
-      <div className="mx-auto max-w-3xl">
-        <h2 className="font-display text-4xl tracking-tight sm:text-5xl">
-          {copy.registryHeadline}
-        </h2>
-        <p className="mt-3 text-wedding-stone">{copy.registrySub}</p>
+    <section id="registry" className={`scroll-mt-16 px-6 py-20 sm:py-28 ${tone}`}>
+      <div className="mx-auto max-w-5xl">
+        <SectionHeading
+          kicker={copy.registryKicker}
+          title={copy.registryHeadline}
+          sub={copy.registrySub}
+        />
 
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="group mt-10 block w-full text-left"
-        >
-          <div className="relative overflow-hidden border border-wedding-ink/10 bg-wedding-night text-wedding-cream transition group-hover:border-wedding-ink/30">
-            <div
-              className="absolute inset-0 opacity-60 transition duration-700 group-hover:scale-105"
-              style={{
-                backgroundImage:
-                  'linear-gradient(135deg, #2a3a32 0%, #3d2e28 50%, #1a1814 100%)',
-              }}
+        <div className="mt-14 grid gap-6 md:grid-cols-2">
+          {REGISTRY_STORES.map((store) => (
+            <GiftCard
+              key={store.name}
+              kicker={store.name}
+              title={store.title}
+              blurb={store.blurb}
+              action={
+                store.url ? (
+                  <a
+                    href={store.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-gold"
+                  >
+                    {copy.registryView} ↗
+                  </a>
+                ) : (
+                  <span className="btn-gold cursor-default opacity-60" aria-disabled="true">
+                    {copy.registrySoon}
+                  </span>
+                )
+              }
             />
-            <div className="relative px-6 py-16 sm:px-10 sm:py-20">
-              <p className="text-xs uppercase tracking-[0.2em] text-wedding-mist/60">
-                One tile
-              </p>
-              <h3 className="mt-3 font-display text-3xl tracking-tight sm:text-4xl">
-                {copy.honeymoonTitle}
-              </h3>
-              <p className="mt-3 max-w-md text-sm text-wedding-mist/80 sm:text-base">
-                {copy.honeymoonBlurb}
-              </p>
-              <span className="mt-6 inline-block text-sm tracking-wide underline underline-offset-4">
-                Open details
-              </span>
-            </div>
-          </div>
-        </button>
+          ))}
+
+          <GiftCard
+            kicker={HOME_FUND.title}
+            title={HOME_FUND.headline}
+            blurb={HOME_FUND.blurb}
+            featured
+            action={
+              <button type="button" onClick={() => setFundOpen(true)} className="btn-solid">
+                {copy.fundCta}
+              </button>
+            }
+          />
+        </div>
       </div>
 
-      {open ? (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-wedding-night/60 p-4 sm:items-center"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="honeymoon-title"
-          onClick={() => setOpen(false)}
-        >
-          <div
-            className="w-full max-w-lg animate-fade-up border border-wedding-ink/10 bg-wedding-cream p-6 text-wedding-ink shadow-2xl sm:p-8"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h3
-              id="honeymoon-title"
-              className="font-display text-3xl tracking-tight"
-            >
-              {copy.honeymoonTitle}
-            </h3>
-            <p className="mt-4 leading-relaxed text-wedding-charcoal">
-              {copy.honeymoonBlurb}
-            </p>
-            <p className="mt-4 leading-relaxed text-wedding-stone">
-              {copy.honeymoonVenmoNote}
-            </p>
-            <a
-              href={`https://venmo.com/${copy.honeymoonVenmoHandle.replace(/^@/, '')}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-8 inline-block bg-wedding-ink px-5 py-3 text-sm tracking-wide text-wedding-cream transition hover:bg-wedding-charcoal"
-            >
-              Venmo {copy.honeymoonVenmoHandle}
-            </a>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="mt-4 block text-sm text-wedding-stone underline-offset-4 hover:underline"
-            >
-              Close
-            </button>
-          </div>
-        </div>
+      {fundOpen ? (
+        <HomeFundDialog guestName={guest.displayName} onClose={() => setFundOpen(false)} />
       ) : null}
     </section>
+  );
+}
+
+function GiftCard({
+  kicker,
+  title,
+  blurb,
+  action,
+  featured = false,
+}: {
+  kicker: string;
+  title: string;
+  blurb: string;
+  action: React.ReactNode;
+  featured?: boolean;
+}) {
+  return (
+    <article
+      className={`relative flex flex-col items-center overflow-hidden border px-8 py-12 text-center sm:px-12 sm:py-14 ${
+        featured ? 'border-ob-gold/45 bg-ob-raised' : 'border-ob-ink/15 bg-ob-raised/60'
+      }`}
+    >
+      {/* Inset hairline, like a printed card. */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-2.5 border ${
+          featured ? 'border-ob-gold/20' : 'border-ob-ink/[0.06]'
+        }`}
+      />
+      {featured ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{ background: 'radial-gradient(ellipse at 50% 0%, var(--color-glow-a), transparent 65%)' }}
+        />
+      ) : null}
+      <p className="kicker relative">{kicker}</p>
+      <h3 className="relative mt-4 font-display text-5xl leading-tight text-ob-ink">{title}</h3>
+      <div className="flourish relative mt-3" aria-hidden="true">
+        <span className="text-[8px]">◆</span>
+      </div>
+      <p className="relative mt-5 max-w-sm flex-1 text-lg font-light leading-relaxed text-ob-kicker/90">
+        {blurb}
+      </p>
+      <div className="relative mt-9">{action}</div>
+    </article>
   );
 }
