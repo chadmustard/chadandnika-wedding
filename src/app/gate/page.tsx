@@ -20,12 +20,12 @@ export default function GatePage({ searchParams }: Props) {
   const closed = (!open && !showDevHint) || searchParams?.closed === '1';
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-wedding-night px-6 text-wedding-cream">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-ob-bg px-6 text-ob-ink">
       <div
-        className="pointer-events-none absolute inset-0 opacity-40"
+        className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage:
-            'radial-gradient(ellipse at 30% 20%, rgba(196,120,106,0.35), transparent 50%), radial-gradient(ellipse at 70% 80%, rgba(107,122,98,0.3), transparent 45%)',
+            'radial-gradient(ellipse at 30% 20%, var(--color-glow-a), transparent 55%), radial-gradient(ellipse at 70% 80%, var(--color-glow-b), transparent 50%)',
         }}
       />
       <div
@@ -37,18 +37,18 @@ export default function GatePage({ searchParams }: Props) {
       />
 
       <div className="relative z-10 max-w-lg text-center animate-fade-up">
-        <p className="font-display text-5xl tracking-tight sm:text-6xl">
-          {copy.brand}
-        </p>
-        <div className="mx-auto mt-6 h-px w-16 bg-wedding-mist/40" />
-        <h1 className="mt-8 font-display text-3xl tracking-tight sm:text-4xl">
+        <p className="kicker">{copy.brand}</p>
+        <div className="flourish mt-4 justify-center" aria-hidden="true">
+          <span className="text-[8px]">◆</span>
+        </div>
+        <h1 className="mt-6 font-display text-6xl leading-tight text-ob-ink sm:text-7xl">
           {invalid
             ? 'That invite didn’t scan.'
             : closed
               ? copy.gateClosedTitle
               : copy.gateTitle}
         </h1>
-        <p className="mt-4 text-base leading-relaxed text-wedding-mist/85 sm:text-lg">
+        <p className="mt-4 text-lg font-light leading-relaxed text-ob-kicker/90">
           {invalid
             ? 'Double-check the QR, or text Chad. He loves mysteries.'
             : closed
@@ -56,7 +56,7 @@ export default function GatePage({ searchParams }: Props) {
               : copy.gateBody}
         </p>
         {!closed && !invalid ? (
-          <p className="mt-4 text-sm leading-relaxed text-wedding-stone sm:text-base">
+          <p className="mt-3 text-base font-light italic leading-relaxed text-ob-muted">
             {copy.gateHint}
           </p>
         ) : null}
@@ -64,23 +64,23 @@ export default function GatePage({ searchParams }: Props) {
         {!closed ? <GateUnlockForm /> : null}
 
         {showDevHint ? (
-          <p className="mt-10 text-xs text-wedding-stone">
+          <p className="mt-10 text-xs text-ob-muted">
             Dev bypass:{' '}
             <Link
               href="/i/dev-bypass"
-              className="underline decoration-wedding-sage/60 underline-offset-4 hover:text-wedding-cream"
+              className="underline decoration-ob-gold/60 underline-offset-4 hover:text-ob-ink"
             >
               /i/dev-bypass
             </Link>{' '}
             or seed tokens like{' '}
             <Link
               href="/i/dev-chad"
-              className="underline decoration-wedding-sage/60 underline-offset-4 hover:text-wedding-cream"
+              className="underline decoration-ob-gold/60 underline-offset-4 hover:text-ob-ink"
             >
               /i/dev-chad
             </Link>
             {!open ? (
-              <span className="mt-2 block text-wedding-mist/60">
+              <span className="mt-2 block text-ob-kicker/60">
                 Every event in src/lib/events.ts is closed. Guests stay gated; dev unlock still works.
               </span>
             ) : null}

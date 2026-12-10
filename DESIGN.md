@@ -156,6 +156,11 @@ Guests can scratch the dark page away to see where the dots and lines are: a pai
 
 - **Source of truth**: this file, plus the standalone reference design at [`docs/design/save-the-date-11-11-27.html`](./docs/design/save-the-date-11-11-27.html). Open it in a browser to see the intended result.
 - **Save-the-date page**: `src/app/save-the-date/page.tsx` (fonts, metadata), `src/app/save-the-date/save-the-date.css` (styles), `src/components/save-the-date/SaveTheDate.tsx` (markup, canvas animation and scratch-off), `src/components/save-the-date/revealMap.ts` (the hidden map) and `src/components/save-the-date/coastline.ts` (coastline points). The port matches the reference design element for element; change both together.
-- **Gate**: `SAVE_THE_DATE_MODE` (see `src/lib/flags.ts`) is **on by default**. While it is on, middleware shows this page at every page URL and nothing else on the site is reachable. Only `SAVE_THE_DATE_MODE=false` turns it off.
+- **Gate**: `SAVE_THE_DATE_MODE` (see `src/lib/flags.ts`) is **on by default**. While it is on, middleware shows this page at every page URL and nothing else on the site is reachable. Only `SAVE_THE_DATE_MODE=false` turns it off. After that, the page stays public at `/save-the-date` so it can still be shared.
 - **Intentional differences from the reference**: a `theme-color` / `color-scheme: dark` meta tag to tint mobile browser bars, and `aria-hidden` on the canvas.
-- **Future pages** (RSVP, Travel, Accommodations, Schedule) share **Parisienne + Spectral** and the **Ominous Obsidian** tokens.
+- **The rest of the site** (gate, event pages, RSVP, Travel, Registry, Schedule, History) shares **Parisienne + Spectral** and the **Ominous Obsidian** tokens:
+  - Fonts load once in `src/lib/fonts.ts` (used by the root layout and this page). Tailwind's `font-display` is Parisienne and `font-sans` is Spectral.
+  - Colors are Tailwind's `ob-*` palette (`tailwind.config.cjs`), mirroring the tokens above: `ob-bg` ground, `ob-surface` / `ob-raised` panels, `ob-ink` text, `ob-kicker`, `ob-muted`, `ob-gold` accent.
+  - Section headings use `SectionHeading` (`src/components/ui`): a spaced Spectral kicker (`.kicker`), a Parisienne title and a thin gold flourish (`.flourish`). Sections alternate `ob-bg` / `ob-surface`.
+  - Buttons: `.btn-solid` (gold fill) for the one main action, `.btn-gold` (gold outline) for the rest. Both in `globals.css`.
+  - Parisienne is never tracked tight or set in synthetic italic; use it at `text-3xl` and up.

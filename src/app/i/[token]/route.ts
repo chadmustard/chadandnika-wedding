@@ -6,7 +6,7 @@ import { isSaveTheDateMode } from '@/lib/flags';
 
 type Params = { params: { token: string } };
 
-/** QR / link entry: `/i/{inviteToken}` signs the guest in and opens their envelope. */
+/** QR / link entry: `/i/{inviteToken}` signs the guest in and opens their event page. */
 export async function GET(request: NextRequest, { params }: Params) {
   const { token } = params;
   const origin = request.nextUrl.origin;

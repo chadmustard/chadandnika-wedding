@@ -26,7 +26,7 @@ If a PR has no visible change (pure refactor, tooling), say so in the PR under *
 
 ## Save-the-date mode (on now)
 
-`SAVE_THE_DATE_MODE` is **on by default** (`src/lib/flags.ts`). Only `SAVE_THE_DATE_MODE=false` turns it off. While it is on, every page URL shows the save-the-date page and **nothing else on the site is reachable**: other pages and APIs are hidden, public images return 404, and the image optimizer returns 400 because its source fetch is blocked. The allowlist is in `src/middleware.ts`. Don't widen it without Chad's say-so. A new route is hidden automatically; check that it stays that way.
+`SAVE_THE_DATE_MODE` is **on by default** (`src/lib/flags.ts`). Only `SAVE_THE_DATE_MODE=false` turns it off. While it is on, every page URL shows the save-the-date page and **nothing else on the site is reachable**: other pages and APIs are hidden, public images return 404, and the image optimizer returns 400 because its source fetch is blocked. The allowlist is in `src/middleware.ts`. Don't widen it without Chad's say-so. A new route is hidden automatically; check that it stays that way. Once the mode is off, `/save-the-date` stays public (no sign-in) so the page can still be shared.
 
 ## Guest data is private
 

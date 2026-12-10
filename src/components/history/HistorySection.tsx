@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { copy } from '@/lib/copy';
+import { SectionHeading } from '@/components/ui/SectionHeading';
 import type { AtlasPerson } from './AtlasMap';
 
 const AtlasMap = dynamic(
@@ -10,7 +11,7 @@ const AtlasMap = dynamic(
   {
     ssr: false,
     loading: () => (
-      <p className="text-sm text-wedding-stone">Loading the atlas…</p>
+      <p className="text-sm text-ob-muted">Loading the atlas…</p>
     ),
   },
 );
@@ -18,9 +19,11 @@ const AtlasMap = dynamic(
 export function HistorySection({
   people: initialPeople,
   viewerPersonId: initialViewerPersonId,
+  tone = 'bg-ob-bg',
 }: {
   people: AtlasPerson[];
   viewerPersonId: string | null;
+  tone?: string;
 }) {
   const [people, setPeople] = useState(initialPeople);
   const [viewerPersonId, setViewerPersonId] = useState(initialViewerPersonId);
@@ -59,16 +62,17 @@ export function HistorySection({
   }
 
   return (
-    <section id="history" className="scroll-mt-16 px-4 py-20 sm:px-6 sm:py-28">
+    <section id="history" className={`scroll-mt-16 px-4 py-20 sm:px-6 sm:py-28 ${tone}`}>
       <div className="mx-auto max-w-5xl lg:max-w-6xl">
-        <h2 className="font-display text-4xl tracking-tight sm:text-5xl">
-          {copy.historyHeadline}
-        </h2>
-        <p className="mt-3 max-w-xl text-wedding-stone">{copy.historySub}</p>
+        <SectionHeading
+          kicker={copy.historyKicker}
+          title={copy.historyHeadline}
+          sub={copy.historySub}
+        />
 
         <div className="mt-10">
           {people.length === 0 ? (
-            <p className="text-sm text-wedding-stone">{copy.historyEmpty}</p>
+            <p className="text-sm text-ob-muted">{copy.historyEmpty}</p>
           ) : (
             <AtlasMap
               people={people}
