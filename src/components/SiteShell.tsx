@@ -17,7 +17,7 @@ export type SectionId = 'rsvp' | 'details' | 'travel' | 'registry' | 'schedule' 
 
 /** Sections per event. Travel and the atlas are wedding-only; the registry is shared. */
 const SECTIONS: Record<EventInfo['slug'], SectionId[]> = {
-  engagement: ['rsvp', 'details', 'registry'],
+  engagement: ['details', 'rsvp', 'registry'],
   wedding: ['rsvp', 'travel', 'registry', 'schedule', 'history'],
 };
 
@@ -38,7 +38,7 @@ export function SiteShell({
 }) {
   const sections = SECTIONS[event.slug];
   const nav = sections.map((id) => ({ id, label: copy.nav[id] }));
-  const [active, setActive] = useState<SectionId>('rsvp');
+  const [active, setActive] = useState<SectionId>(sections[0]!);
   const other = guest.invitations.find((i) => i.event !== event.slug);
   const otherEvent = other ? EVENTS[other.event] : null;
 

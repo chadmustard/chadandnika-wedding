@@ -28,7 +28,7 @@ export function TravelSection({ event, tone = 'bg-ob-bg' }: { event: EventInfo; 
           {/* Main panel */}
           <div className="flex-1 px-7 py-10 sm:px-10">
             <p className="kicker">{copy.travelStay}</p>
-            <p className="mt-4 font-display text-4xl leading-tight text-ob-ink sm:text-5xl">
+            <p className="mt-4 whitespace-nowrap font-display text-3xl leading-tight text-ob-ink sm:text-4xl">
               {TRAVEL.resort ?? copy.travelResortTbd}
             </p>
             <p className="mt-2 text-sm uppercase tracking-[0.26em] text-ob-gold">

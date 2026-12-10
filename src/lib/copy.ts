@@ -10,8 +10,10 @@ export const copy = {
   detailsWhen: 'When',
   detailsWhere: 'Where',
   detailsMap: 'Open in Maps',
+  detailsCalGoogle: 'Google Calendar',
+  detailsCalIcs: 'Apple / Outlook',
   detailsBody:
-    'Drinks, snacks, and a short toast we promise to keep under four minutes. Come as you are, ideally a little dressed up.',
+    'Come celebrate with us before we head to Cabo. The toast stays under four minutes. We promise.',
   gateTitle: 'Invite only',
   gateBody:
     'This site is just for our guests.',

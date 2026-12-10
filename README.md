@@ -58,6 +58,17 @@ yarn qr:generate:local   # regenerate print QR PNGs
 
 Stable dev invite URLs for the couple: `/i/dev-chad`, `/i/dev-nika`.
 
+Test phone numbers from the example list (local only; enter them on `/gate`):
+
+| Phone | Guest | Invited to |
+|---|---|---|
+| (555) 010-0001 | Chad Mustard | Engagement party + wedding |
+| (555) 010-0020 | Jordan Sample | Wedding only |
+| (555) 010-0040 | Casey Example | Engagement party only |
+| (555) 010-0030 | Pat / Sam Placeholder | Engagement only, shared number ("who's holding the phone?") |
+
+Unlocking is rate-limited to 10 tries per 15 minutes per IP. Locally, clear it with `DELETE FROM "RateLimit";`.
+
 ## Scripts
 
 | Script | Purpose |
